@@ -27,6 +27,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Keep `next dev` from writing generated docs files into the repository.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     loader: "custom",
     loaderFile: "./src/lib/images/loader.ts",
