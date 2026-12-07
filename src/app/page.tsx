@@ -1,0 +1,36 @@
+import { Hero } from "@/components/home/hero";
+import {
+  ContributeCta,
+  FeaturedGrid,
+  FieldsCloud,
+  LegendOfTheDay,
+  NameMarquee,
+  StatsBand,
+  TimelineTeaser,
+} from "@/components/home/sections";
+import { FIELDS } from "@/lib/constants";
+import { getFeatured, getLegendDetail, getLegendOfTheDay, getStats, getTimeline } from "@/lib/queries";
+
+export default async function HomePage() {
+  const [timeline, stats, featured, daily] = await Promise.all([getTimeline(), getStats(), getFeatured(6), getLegendOfTheDay()]);
+  const dailyDetail = daily ? await getLegendDetail(daily.slug, null) : null;
+  const fieldCounts = FIELDS.map((name) => ({ name, count: timeline.filter((l) => l.fields.includes(name)).length })).filter(
+    (f) => f.count > 0,
+  );
+  const nodes = timeline.map(({ name, slug, image }) => ({ name, slug, image }));
+
+  return (
+    <>
+      <Hero nodes={nodes} count={stats.legends} />
+      <div className="space-y-28 sm:space-y-36">
+        <StatsBand stats={stats} />
+        {dailyDetail && <LegendOfTheDay legend={dailyDetail} />}
+        {featured.length > 0 && <FeaturedGrid legends={featured} />}
+        {timeline.length > 0 && <NameMarquee legends={timeline} />}
+        <TimelineTeaser legends={timeline} />
+        {fieldCounts.length > 0 && <FieldsCloud fields={fieldCounts} />}
+        <ContributeCta />
+      </div>
+    </>
+  );
+}

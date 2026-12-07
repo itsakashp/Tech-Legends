@@ -1,2 +1,15 @@
-.env
 node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+.env
+.env*.local
+
+# Local-disk image uploads (used when Cloudinary isn't configured)
+.uploads/
+
+npm-debug.log*
+.DS_Store

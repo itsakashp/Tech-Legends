@@ -1,0 +1,50 @@
+export type LegendImage = { url: string; filename: string };
+
+export type LegendCardData = {
+  id: string;
+  slug: string;
+  name: string;
+  knownFor: string;
+  excerpt: string;
+  born: string | null;
+  died: string | null;
+  POB: string;
+  fields: string[];
+  image: string | null;
+  favoriteCount: number;
+  commentCount: number;
+  featured: boolean;
+};
+
+export type CommentData = {
+  id: string;
+  text: string;
+  createdAt: string;
+  editedAt: string | null;
+  author: { username: string } | null;
+  canModify: boolean;
+};
+
+export type LegendDetailData = LegendCardData & {
+  about: string;
+  quote: string;
+  quoteSource: string;
+  sourceUrl: string;
+  images: LegendImage[];
+  author: { username: string } | null;
+  createdAt: string;
+  updatedAt: string | null;
+  canModify: boolean;
+  isFavorite: boolean;
+  comments: CommentData[];
+};
+
+export type TimelineEntry = Pick<LegendCardData, "id" | "slug" | "name" | "knownFor" | "born" | "died" | "image" | "fields">;
+
+export type SearchEntry = { slug: string; name: string; knownFor: string; year: number | null; image: string | null };
+
+export type Stats = { legends: number; comments: number; contributors: number; firstYear: number | null; lastYear: number | null };
+
+export type ActionResult<T = undefined> =
+  | { ok: true; data?: T; message?: string }
+  | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
