@@ -170,7 +170,8 @@ export const LEGENDS: LegendData[] = [
     sourceUrl: "https://en.wikipedia.org/wiki/Marc_Andreessen",
     bio: "As an undergraduate at the University of Illinois, Marc Andreessen co-wrote Mosaic, the browser that made the Web graphical and easy to use. In 1994 he co-founded Netscape, whose Navigator browser and blockbuster IPO kicked off the commercial internet era.\n\nHe later co-founded the venture capital firm Andreessen Horowitz, backing many of the next generation of technology companies.",
     images: [cld("v1638421481", "yraxvzbvvnmermqjlqdr"), cld("v1638421481", "urju2ljkgon20mxrkha1")],
-    aboutFixes: [{ find: "Marc Lowell born July 9, 1971)", replace: "Marc Lowell Andreessen (born July 9, 1971)" }],
+    // Production text has a double space here.
+    aboutFixes: [{ find: "Marc Lowell  born July 9, 1971)", replace: "Marc Lowell Andreessen (born July 9, 1971)" }],
   },
   {
     id: "61a855af707776001590cd0f",
