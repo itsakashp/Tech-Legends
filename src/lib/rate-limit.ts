@@ -24,7 +24,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
   const doc = await RateLimit.findOneAndUpdate(
     { key, expiresAt: { $gt: now } },
     { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(now.getTime() + windowSeconds * 1000) } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   )
     .lean()
     .catch(async (err: { code?: number }) => {
@@ -33,7 +33,7 @@ export async function rateLimit(key: string, limit: number, windowSeconds: numbe
       return RateLimit.findOneAndUpdate(
         { key },
         { $set: { count: 1, expiresAt: new Date(now.getTime() + windowSeconds * 1000) } },
-        { new: true },
+        { returnDocument: "after" },
       ).lean();
     });
   return (doc?.count ?? 0) <= limit;
