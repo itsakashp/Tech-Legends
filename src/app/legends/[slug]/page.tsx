@@ -1,0 +1,258 @@
+import { ArrowLeft, ArrowRight, Cake, ExternalLink, Hourglass, MapPin, Quote } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Comments } from "@/components/comments/comments";
+import { Gallery } from "@/components/legends/gallery";
+import { FavoriteButton, OwnerActions, ShareButton } from "@/components/legends/legend-actions";
+import { LegendCard } from "@/components/legends/legend-card";
+import { ParallaxPortrait } from "@/components/legends/legend-hero";
+import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { Avatar } from "@/components/ui/avatar";
+import { Tag } from "@/components/ui/chip";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isObjectId } from "@/lib/db";
+import { siteUrl } from "@/lib/env";
+import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
+import { findLegendRef, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const legend = await getLegendDetail(slug, null);
+  if (!legend) return { title: "Legend not found" };
+  const description = legend.knownFor ? `${legend.knownFor}. ${legend.excerpt}` : legend.excerpt;
+  return {
+    title: legend.name,
+    description,
+    alternates: { canonical: `/legends/${legend.slug}` },
+    openGraph: { title: `${legend.name} · Tech Legends`, description, type: "profile" },
+  };
+}
+
+export default async function LegendPage({ params }: Props) {
+  const { slug } = await params;
+  if (isObjectId(slug)) {
+    const ref = await findLegendRef(slug);
+    if (ref?.slug) permanentRedirect(`/legends/${ref.slug}`);
+  }
+  const viewer = await getCurrentUser();
+  const legend = await getLegendDetail(slug, viewer);
+  if (!legend) notFound();
+  const [{ prev, next }, related] = await Promise.all([getNeighbors(legend.id), getRelated(legend, 4)]);
+  const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
+  const age = ageLabel(legend.born, legend.died);
+  const loginHref = `/login?next=${encodeURIComponent(`/legends/${legend.slug}`)}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: legend.name,
+    description: legend.knownFor || legend.excerpt,
+    ...(legend.born ? { birthDate: legend.born.slice(0, 10) } : {}),
+    ...(legend.died ? { deathDate: legend.died.slice(0, 10) } : {}),
+    ...(legend.POB ? { birthPlace: legend.POB } : {}),
+    ...(legend.images[0] ? { image: legend.images[0].url } : {}),
+    ...(legend.sourceUrl ? { sameAs: [legend.sourceUrl] } : {}),
+    url: `${siteUrl()}/legends/${legend.slug}`,
+  };
+
+  return (
+    <article className="pb-10">
+      <ScrollProgress />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+
+      <header className="mx-auto grid max-w-7xl gap-10 px-5 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <ParallaxPortrait image={legend.images[0]?.url ?? null} name={legend.name} />
+        </div>
+
+        <div className="flex flex-col justify-center gap-7 lg:py-10">
+          <Link href="/legends" className="inline-flex w-fit items-center gap-2 text-sm text-muted transition hover:text-fg">
+            <ArrowLeft className="size-4" /> All legends
+          </Link>
+          <div>
+            {legend.born && (
+              <p className="font-mono text-sm tracking-wider text-lime">{lifespanLabel(legend.born, legend.died)}</p>
+            )}
+            <h1 className="mt-3 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-bold leading-[0.95] tracking-tight [perspective:600px]">
+              <SplitText text={legend.name} />
+            </h1>
+            {legend.knownFor && (
+              <Reveal delay={0.3}>
+                <p className="mt-5 text-[clamp(1.2rem,2.6vw,1.6rem)] leading-snug text-fg/85">{legend.knownFor}</p>
+              </Reveal>
+            )}
+          </div>
+
+          <Reveal delay={0.4} className="flex flex-wrap items-center gap-2">
+            <FavoriteButton legendId={legend.id} initial={legend.isFavorite} count={legend.favoriteCount} signedIn={Boolean(viewer)} />
+            <ShareButton title={legend.name} text={legend.knownFor || `${legend.name} on Tech Legends`} />
+          </Reveal>
+
+          <Stagger className="grid gap-3 sm:grid-cols-2">
+            <StaggerItem className="glass rounded-3xl p-5">
+              <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted">
+                <Cake className="size-4 text-violet" /> Born
+              </p>
+              <p className="mt-2 font-medium">{formatDate(legend.born)}</p>
+            </StaggerItem>
+            <StaggerItem className="glass rounded-3xl p-5">
+              <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted">
+                <Hourglass className="size-4 text-cyan" /> {legend.died ? "Died" : "Age"}
+              </p>
+              <p className="mt-2 font-medium">
+                {legend.died ? formatDate(legend.died) : (age ?? "Unknown")}
+                {legend.died && age && <span className="ml-2 text-sm text-muted">({age.replace("Lived ", "")})</span>}
+              </p>
+            </StaggerItem>
+            {legend.POB && (
+              <StaggerItem className="glass rounded-3xl p-5 sm:col-span-2">
+                <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted">
+                  <MapPin className="size-4 text-lime" /> Birthplace
+                </p>
+                <p className="mt-2 font-medium">{legend.POB}</p>
+              </StaggerItem>
+            )}
+          </Stagger>
+
+          {legend.fields.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {legend.fields.map((f) => (
+                <Link key={f} href={`/legends?field=${encodeURIComponent(f)}`}>
+                  <Tag className="transition hover:border-violet/60 hover:text-fg">{f}</Tag>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto mt-16 grid max-w-7xl gap-14 px-5 sm:mt-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+        <div className="min-w-0 space-y-14">
+          {legend.quote && (
+            <Reveal>
+              <figure className="glass relative overflow-hidden rounded-[32px] p-7 sm:p-10">
+                <Quote className="absolute -right-4 -top-4 size-32 text-violet/10" aria-hidden />
+                <blockquote className="relative font-display text-[clamp(1.4rem,3vw,2.1rem)] font-medium leading-snug">
+                  <span className="text-gradient">“</span>
+                  {legend.quote}
+                  <span className="text-gradient">”</span>
+                </blockquote>
+                {legend.quoteSource && <figcaption className="mt-4 text-sm text-muted">— {legend.quoteSource}</figcaption>}
+              </figure>
+            </Reveal>
+          )}
+
+          <Reveal>
+            <section aria-label="Biography" className="space-y-5 text-[17px] leading-[1.8] text-fg/85">
+              {paragraphs.map((p, i) => (
+                <p
+                  key={i}
+                  className={
+                    i === 0
+                      ? "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-6xl first-letter:font-bold first-letter:leading-[0.8] first-letter:text-violet"
+                      : undefined
+                  }
+                >
+                  {p}
+                </p>
+              ))}
+              {legend.sourceUrl && (
+                <a
+                  href={legend.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
+                >
+                  Read more at the source <ExternalLink className="size-3.5" />
+                </a>
+              )}
+            </section>
+          </Reveal>
+
+          {legend.images.length > 1 && (
+            <Reveal>
+              <h2 className="mb-5 font-display text-2xl font-semibold">Gallery</h2>
+              <Gallery images={legend.images} name={legend.name} />
+            </Reveal>
+          )}
+
+          <Comments legendId={legend.id} initial={legend.comments} viewer={viewer?.username ?? null} loginHref={loginHref} />
+        </div>
+
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <div className="glass rounded-[28px] p-5">
+            <p className="text-xs uppercase tracking-wider text-muted">Added by</p>
+            <div className="mt-3 flex items-center gap-3">
+              <Avatar name={legend.author?.username ?? "?"} size={44} />
+              <div>
+                {legend.author ? (
+                  <Link href={`/u/${legend.author.username}`} className="font-medium hover:underline">
+                    @{legend.author.username}
+                  </Link>
+                ) : (
+                  <span className="text-muted">Former member</span>
+                )}
+                <p className="text-xs text-muted">{timeAgo(legend.createdAt)}</p>
+              </div>
+            </div>
+            {legend.canModify && (
+              <div className="mt-5 border-t border-line pt-5">
+                <OwnerActions
+                  legendId={legend.id}
+                  slug={legend.slug}
+                  name={legend.name}
+                  isAdmin={viewer?.role === "admin"}
+                  featured={legend.featured}
+                />
+              </div>
+            )}
+          </div>
+
+          <nav aria-label="Timeline navigation" className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+            {prev && (
+              <Link href={`/legends/${prev.slug}`} className="glass group rounded-[24px] p-4 transition hover:border-violet/40">
+                <span className="flex items-center gap-1.5 text-xs text-muted">
+                  <ArrowLeft className="size-3.5 transition group-hover:-translate-x-0.5" /> Earlier
+                </span>
+                <span className="mt-1.5 block truncate font-medium">{prev.name}</span>
+              </Link>
+            )}
+            {next && (
+              <Link
+                href={`/legends/${next.slug}`}
+                className="glass group col-start-2 rounded-[24px] p-4 text-right transition hover:border-violet/40 lg:col-start-1 lg:text-left"
+              >
+                <span className="flex items-center justify-end gap-1.5 text-xs text-muted lg:justify-start">
+                  Later <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1.5 block truncate font-medium">{next.name}</span>
+              </Link>
+            )}
+          </nav>
+        </aside>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
+          <Reveal>
+            <h2 className="mb-8 font-display text-3xl font-bold">
+              Kindred <span className="text-gradient">spirits</span>
+            </h2>
+          </Reveal>
+          <Stagger className="grid gap-4 min-[520px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {related.map((l) => (
+              <StaggerItem key={l.id}>
+                <LegendCard legend={l} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </section>
+      )}
+    </article>
+  );
+}

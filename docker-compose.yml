@@ -1,0 +1,32 @@
+# Local development: `docker compose up`, then open http://localhost:3000
+# Seed demo data with: docker compose exec app npm run seed
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  app:
+    image: node:22-bookworm-slim
+    user: node
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017/techLegends
+      SESSION_PASSWORD: local-development-only-session-password-change-me
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      ADMIN_USERNAMES: admin
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - .:/app
+      - npm-cache:/home/node/.npm
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
+  npm-cache:
