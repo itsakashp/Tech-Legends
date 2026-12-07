@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { withTransform } from "@/lib/images/url";
+import { PhotoCredit } from "./legend-hero";
 import type { LegendImage } from "@/lib/types";
 
 /** Thumbnail strip that opens a swipe- and keyboard-friendly lightbox. */
@@ -140,6 +141,11 @@ function Lightbox({
             </motion.div>
           </AnimatePresence>
 
+          {images[index!]?.credit && (
+            <div className="absolute left-1/2 top-5 max-w-[70vw] -translate-x-1/2" onClick={(e) => e.stopPropagation()}>
+              <PhotoCredit image={images[index!]!} />
+            </div>
+          )}
           <button
             ref={closeRef}
             type="button"

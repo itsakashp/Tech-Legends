@@ -9,6 +9,8 @@ export const FIELDS = [
   "Open Source",
   "Entrepreneurship",
   "Mathematics",
+  "Software Engineering",
+  "Human-Computer Interaction",
 ] as const;
 
 export type Field = (typeof FIELDS)[number];

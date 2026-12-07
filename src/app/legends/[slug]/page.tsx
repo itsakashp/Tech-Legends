@@ -14,7 +14,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
-import { findLegendRef, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
+import { findLegendRef, findMovedLegend, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -39,7 +39,11 @@ export default async function LegendPage({ params }: Props) {
   }
   const viewer = await getCurrentUser();
   const legend = await getLegendDetail(slug, viewer);
-  if (!legend) notFound();
+  if (!legend) {
+    const moved = isObjectId(slug) ? null : await findMovedLegend(slug);
+    if (moved) permanentRedirect(`/legends/${moved}`);
+    notFound();
+  }
   const [{ prev, next }, related] = await Promise.all([getNeighbors(legend.id), getRelated(legend, 4)]);
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   const age = ageLabel(legend.born, legend.died);
@@ -67,7 +71,7 @@ export default async function LegendPage({ params }: Props) {
 
       <header className="mx-auto grid max-w-7xl gap-10 px-5 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <ParallaxPortrait image={legend.images[0]?.url ?? null} name={legend.name} />
+          <ParallaxPortrait image={legend.images[0] ?? null} name={legend.name} />
         </div>
 
         <div className="flex flex-col justify-center gap-7 lg:py-10">

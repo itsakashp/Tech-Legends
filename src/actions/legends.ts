@@ -57,6 +57,9 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
 
   // Images already on this legend may be kept; anything new must carry this user's upload receipt.
   const current = new Map((existing?.images ?? []).map((img) => [img.filename, img.url]));
+  const credits = new Map(
+    (existing?.images ?? []).filter((img) => img.credit).map((img) => [img.filename, { credit: img.credit, creditUrl: img.creditUrl }]),
+  );
   for (const img of input.images) {
     const known = current.get(img.filename) === img.url;
     if (!known && !verifyUpload(user.id, img.filename, img.url, img.token)) {
@@ -84,7 +87,7 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     quote: input.quote,
     quoteSource: input.quoteSource,
     sourceUrl: input.sourceUrl,
-    images: input.images.map(({ url, filename }) => ({ url, filename })),
+    images: input.images.map(({ url, filename }) => ({ url, filename, ...credits.get(filename) })),
   };
 
   let slug: string;
