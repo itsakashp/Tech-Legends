@@ -3,6 +3,7 @@
 import { LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
+import { useTransition } from "react";
 import { logout } from "@/actions/auth";
 import type { CurrentUser } from "@/lib/auth/session";
 import { Avatar } from "@/components/ui/avatar";
@@ -11,6 +12,7 @@ const item =
   "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-fg outline-none data-[highlighted]:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted";
 
 export function UserMenu({ user }: { user: CurrentUser }) {
+  const [signingOut, startSignOut] = useTransition();
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
@@ -42,13 +44,13 @@ export function UserMenu({ user }: { user: CurrentUser }) {
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <form action={logout}>
-            <DropdownMenu.Item asChild className={item}>
-              <button type="submit" className="w-full">
-                <LogOut /> Sign out
-              </button>
-            </DropdownMenu.Item>
-          </form>
+          <DropdownMenu.Item
+            className={item}
+            disabled={signingOut}
+            onSelect={() => startSignOut(async () => logout())}
+          >
+            <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
+          </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

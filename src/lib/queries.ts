@@ -343,7 +343,6 @@ export async function getLegendForEdit(param: string) {
       quoteSource: doc.quoteSource || "",
       sourceUrl: doc.sourceUrl || "",
       images: (doc.images ?? []).map(({ url, filename }) => ({ url, filename })),
-      featured: Boolean(doc.featured),
     },
   };
 }
