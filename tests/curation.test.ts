@@ -39,10 +39,10 @@ describe("curated legend data", () => {
     expect(e.bio).not.toMatch(/\[\d+\]/);
     expect(e.sourceUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
     if (e.quote) expect(e.quoteSource).toBeTruthy();
-    if (e.portrait) expect(e.portrait.credit).toMatch(/ · (Public domain|CC BY|Attribution)/);
+    if (e.portrait) expect(e.portrait.credit).toMatch(/ · (Public domain|CC BY|Attribution|Copyrighted free use)/);
   });
 
-  it("gives every new legend a portrait", () => {
-    expect(CURATED.filter((e) => !e.id && !e.portrait)).toEqual([]);
+  it("gives every new legend a portrait, or records why there is none", () => {
+    expect(CURATED.filter((e) => !e.id && !e.portrait && !e.noPortraitReason).map((e) => e.name)).toEqual([]);
   });
 });
