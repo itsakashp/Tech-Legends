@@ -27,6 +27,8 @@ export type CuratedLegend = {
   featured?: boolean;
   bio: string;
   portrait?: CuratedPortrait;
+  /** Why a legend has no portrait (no suitable freely licensed photo exists). */
+  noPortraitReason?: string;
 };
 
 /** Increment when the curated content changes so the script re-applies it. */
@@ -700,5 +702,488 @@ She was the principal designer of the IS-IS routing protocol and later TRILL, wr
 In 1986, with David Rumelhart and Ronald Williams, he showed how backpropagation could train multi-layer neural networks to learn useful internal representations. In 2012 his students' AlexNet network won the ImageNet image-recognition challenge by a wide margin, setting off the deep learning revolution behind modern AI.
 
 Hinton worked at Google from 2013 to 2023 and is professor emeritus at the University of Toronto. He shared the 2018 Turing Award with Yoshua Bengio and Yann LeCun, and the 2024 Nobel Prize in Physics with John Hopfield. He now speaks widely about the risks of advanced AI.`,
+  },
+
+  // ---------------------------------------------------------------- second batch: early pioneers
+  {
+    slug: "konrad-zuse",
+    name: "Konrad Zuse",
+    born: "1910-06-22",
+    died: "1995-12-18",
+    POB: "Berlin, Germany",
+    knownFor: "Built the first working programmable computer, the Z3",
+    fields: ["Hardware", "Programming Languages"],
+    sourceUrl: wiki("Konrad_Zuse"),
+    portrait: { file: "Konrad Zuse (1992).jpg", credit: "Wolfgang Hunscher · CC BY-SA 3.0" },
+    bio: `Konrad Zuse was a German civil engineer who grew tired of the endless calculations his work required. In his parents' Berlin flat in the late 1930s he began building calculating machines that used binary numbers and floating-point arithmetic.
+
+His Z3, completed in 1941, was the world's first working programmable, fully automatic digital computer. Built from telephone relays, it read its programs from punched film. The original was destroyed in an air raid in 1943, and a replica now stands in the Deutsches Museum in Munich.
+
+Zuse also designed Plankalkül, one of the first high-level programming languages, in the 1940s, and his company Zuse KG built some of Germany's first commercial computers. In later life he devoted much of his time to painting.`,
+  },
+  {
+    slug: "tommy-flowers",
+    name: "Tommy Flowers",
+    born: "1905-12-22",
+    died: "1998-10-28",
+    POB: "Poplar, London, England",
+    knownFor: "Built Colossus, the first programmable electronic computer",
+    fields: ["Hardware", "Cryptography & Security"],
+    sourceUrl: wiki("Tommy_Flowers"),
+    portrait: { file: "Tommy Flowers.jpg", credit: "Unknown author · Public domain" },
+    bio: `Tommy Flowers was an engineer at the British Post Office Research Station at Dollis Hill, where he had spent years experimenting with vacuum tubes in telephone exchanges.
+
+In 1943, asked to help Bletchley Park break the German Lorenz cipher used for high-level messages, he proposed a machine with around 1,600 vacuum tubes, though experts doubted so many valves could work reliably. Colossus went into service in early 1944 and an improved Mark 2 was ready in time for D-Day. It was the world's first programmable electronic digital computer.
+
+Because Colossus stayed secret for decades, Flowers received little recognition in his lifetime; he had even paid for some of the parts himself. He was appointed MBE in 1943, and his achievement became widely known only from the 1970s.`,
+  },
+  {
+    slug: "j-presper-eckert",
+    name: "J. Presper Eckert",
+    born: "1919-04-09",
+    died: "1995-06-03",
+    POB: "Philadelphia, Pennsylvania, USA",
+    knownFor: "Co-designed ENIAC and UNIVAC",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("J._Presper_Eckert"),
+    portrait: { file: "ARL ENIAC 05 (cropped) - John Presper Eckert.png", credit: "U.S. Army · Public domain" },
+    bio: `J. Presper Eckert was an electrical engineer at the University of Pennsylvania's Moore School when, in his early twenties, he became chief engineer of the ENIAC project with John Mauchly.
+
+ENIAC, completed in 1945 and unveiled in 1946, was the first general-purpose electronic digital computer built in the United States. Eckert's careful engineering made its roughly 18,000 vacuum tubes reliable enough to use, and he also developed the mercury delay-line memory used by later machines.
+
+In 1946 Eckert and Mauchly left the university to found one of the first computer companies. It built UNIVAC I, the first commercial computer produced in the United States, delivered in 1951.`,
+  },
+  {
+    slug: "john-mauchly",
+    name: "John Mauchly",
+    born: "1907-08-30",
+    died: "1980-01-08",
+    POB: "Cincinnati, Ohio, USA",
+    knownFor: "Co-designed ENIAC and UNIVAC",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("John_Mauchly"),
+    portrait: { file: "John Mauchly.jpg", credit: "Unknown author · Public domain" },
+    bio: `John Mauchly was a physicist who wanted faster ways to analyse weather data. In 1942, at the University of Pennsylvania's Moore School, he wrote a memo proposing an electronic computer built with vacuum tubes.
+
+The US Army funded the idea as ENIAC, which Mauchly designed with J. Presper Eckert to calculate artillery firing tables. Completed in 1945, it could perform thousands of additions per second, far faster than any machine before it.
+
+Mauchly and Eckert went on to found one of the first computer companies and build UNIVAC I, the first commercial computer produced in the United States. Mauchly was also a founder and early president of the Association for Computing Machinery.`,
+  },
+  {
+    slug: "jean-bartik",
+    name: "Jean Bartik",
+    born: "1924-12-27",
+    died: "2011-03-23",
+    POB: "Alanthus Grove, Missouri, USA",
+    knownFor: "One of the six original ENIAC programmers",
+    fields: ["Software Engineering", "Programming Languages"],
+    sourceUrl: wiki("Jean_Bartik"),
+    portrait: { file: "Betty Jennings (Mrs. Bartik).jpg", credit: "U.S. Army · Public domain" },
+    bio: `Jean Bartik, born Betty Jean Jennings, grew up on a farm in Missouri and graduated in mathematics in 1945. Hired by the US Army to calculate artillery trajectories by hand, she was soon chosen as one of the six original programmers of ENIAC.
+
+With no manuals or programming languages, the six women learned the machine from its wiring diagrams and programmed it by setting switches and plugging cables. Bartik and Betty Holberton led the trajectory program run at ENIAC's public demonstration in 1946, although the programmers were not introduced at the event.
+
+She went on to help convert ENIAC into a stored-program machine and worked on BINAC and UNIVAC I at Eckert and Mauchly's company. The ENIAC programmers' work was overlooked for decades; Bartik was made a Fellow of the Computer History Museum in 2008.`,
+  },
+  {
+    slug: "katherine-johnson",
+    name: "Katherine Johnson",
+    born: "1918-08-26",
+    died: "2020-02-24",
+    POB: "White Sulphur Springs, West Virginia, USA",
+    knownFor: "Calculated orbits for NASA's first crewed flights",
+    fields: ["Mathematics"],
+    sourceUrl: wiki("Katherine_Johnson"),
+    portrait: { file: "Katherine Johnson 1983.jpg", credit: "NASA · Public domain" },
+    bio: `Katherine Johnson was a gifted mathematician who joined the National Advisory Committee for Aeronautics, NASA's predecessor, in 1953. She worked as one of the "human computers" at the Langley laboratory in Virginia, in a segregated unit of African-American women.
+
+She calculated the trajectory for Alan Shepard's 1961 flight, the first American in space. Before John Glenn's orbital flight in 1962, Glenn asked that she personally check the numbers produced by NASA's new electronic computers, and she later worked on calculations for the Apollo 11 Moon landing.
+
+Johnson's story became widely known through the book and film Hidden Figures. She received the Presidential Medal of Freedom in 2015, and NASA named a computational research facility after her.`,
+  },
+  {
+    slug: "hedy-lamarr",
+    name: "Hedy Lamarr",
+    born: "1914-11-09",
+    died: "2000-01-19",
+    POB: "Vienna, Austria",
+    knownFor: "Co-invented frequency hopping, a forerunner of Bluetooth and Wi-Fi",
+    fields: ["Hardware", "Cryptography & Security"],
+    sourceUrl: wiki("Hedy_Lamarr"),
+    portrait: { file: "Hedy Lamarr in The Heavenly Body 1944.jpg", credit: "MGM · Public domain" },
+    bio: `Hedy Lamarr was an Austrian-born actress who became one of Hollywood's biggest film stars in the 1930s and 1940s. Away from the screen she was a self-taught inventor.
+
+During the Second World War, with the composer George Antheil, she devised a "secret communication system" in which a radio signal hops between frequencies in a pattern known only to the sender and receiver, making radio-guided torpedoes hard to jam. Their mechanism, inspired by player-piano rolls, received a US patent in 1942.
+
+The US Navy did not adopt the idea at the time, but frequency hopping later entered military communications and spread-spectrum radio technologies such as Bluetooth and early Wi-Fi. Lamarr and Antheil were inducted into the National Inventors Hall of Fame in 2014.`,
+  },
+  {
+    slug: "seymour-cray",
+    name: "Seymour Cray",
+    born: "1925-09-28",
+    died: "1996-10-05",
+    POB: "Chippewa Falls, Wisconsin, USA",
+    knownFor: "Father of supercomputing",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("Seymour_Cray"),
+    noPortraitReason: "Commons only has a photo of a Cray machine and a 131px portrait.",
+    bio: `Seymour Cray studied electrical engineering and applied mathematics at the University of Minnesota and in 1950 joined Engineering Research Associates, one of the first computer companies.
+
+In 1957 he co-founded Control Data Corporation, where he designed the CDC 6600. Released in 1964, it was the fastest computer in the world and is generally regarded as the first supercomputer. Cray favoured small teams, simple designs and relentless attention to cooling and wire lengths.
+
+In 1972 he founded Cray Research, whose Cray-1 of 1976, with its distinctive C-shaped cabinet, became the best-known supercomputer of its era and was used for weather forecasting, nuclear research and engineering simulation. He died in 1996 after a car accident.`,
+  },
+
+  // ---------------------------------------------------------------- second batch: software & theory
+  {
+    slug: "john-backus",
+    name: "John Backus",
+    born: "1924-12-03",
+    died: "2007-03-17",
+    POB: "Philadelphia, Pennsylvania, USA",
+    knownFor: "Led the creation of FORTRAN",
+    fields: ["Programming Languages"],
+    sourceUrl: wiki("John_Backus"),
+    portrait: { file: "John Backus 2.jpg", credit: "Pierre Lescanne · CC BY-SA 4.0" },
+    bio: `John Backus drifted through several courses of study before discovering mathematics, and joined IBM in 1950 as a programmer on its early scientific computers, where writing programs by hand in machine code was slow and error-prone.
+
+In 1953 he proposed a language that would let scientists write formulas in familiar notation and have the computer translate them into efficient machine code. The team he led delivered FORTRAN in 1957, the first widely used high-level programming language, and its optimizing compiler proved that such languages could be practical.
+
+Backus later introduced the Backus–Naur form for describing the grammar of programming languages, used to define ALGOL 60 and countless languages since. He received the Turing Award in 1977, using his lecture to argue for functional programming.`,
+  },
+  {
+    slug: "tony-hoare",
+    name: "Tony Hoare",
+    born: "1934-01-11",
+    died: "2026-03-05",
+    POB: "Colombo, Sri Lanka",
+    knownFor: "Invented quicksort and Hoare logic",
+    fields: ["Algorithms & Theory", "Programming Languages", "Software Engineering"],
+    quote:
+      "There are two ways of constructing a software design: One way is to make it so simple that there are obviously no deficiencies, and the other way is to make it so complicated that there are no obvious deficiencies.",
+    quoteSource: "The Emperor's Old Clothes, Turing Award lecture, 1980",
+    sourceUrl: wiki("Tony_Hoare"),
+    portrait: { file: "Sir Tony Hoare IMG 5125.jpg", credit: "Rama · CC BY-SA 2.0 FR" },
+    bio: `Tony Hoare was a British computer scientist born in Colombo, Ceylon. As a visiting student in Moscow in 1959, working on machine translation, he invented quicksort, still one of the most widely used sorting algorithms.
+
+In 1969 he introduced Hoare logic, a formal system for proving that programs are correct, and he later developed Communicating Sequential Processes (CSP), a mathematical language for concurrent systems that influenced languages such as Occam and Go. He also introduced the null reference, which he later called his "billion-dollar mistake".
+
+Hoare led the Programming Research Group at Oxford and later worked at Microsoft Research in Cambridge. He received the Turing Award in 1980 and was knighted in 2000. He died in 2026.`,
+  },
+  {
+    slug: "niklaus-wirth",
+    name: "Niklaus Wirth",
+    born: "1934-02-15",
+    died: "2024-01-01",
+    POB: "Winterthur, Switzerland",
+    knownFor: "Designed Pascal, Modula-2 and Oberon",
+    fields: ["Programming Languages", "Software Engineering"],
+    sourceUrl: wiki("Niklaus_Wirth"),
+    portrait: { file: "Turing Centenary Celebration Wirth.jpg", credit: "Dennis Hamilton · CC BY 2.0" },
+    bio: `Niklaus Wirth was a Swiss computer scientist who believed that programming languages and systems should be as simple as possible. After a PhD at Berkeley and a post at Stanford, he spent most of his career at ETH Zurich.
+
+In 1970 he released Pascal, a small, clean language designed for teaching good programming. Through compact implementations such as UCSD Pascal and later Turbo Pascal it spread to microcomputers and became one of the most influential languages of the 1970s and 1980s. He followed it with Modula-2 and Oberon, and built the Lilith and Ceres workstations at ETH.
+
+His book Algorithms + Data Structures = Programs became a classic, and "Wirth's law" observes that software tends to get slower faster than hardware gets faster. He received the Turing Award in 1984.`,
+  },
+  {
+    slug: "edgar-f-codd",
+    name: "Edgar F. Codd",
+    born: "1923-08-19",
+    died: "2003-04-18",
+    POB: "Fortuneswell, Dorset, England",
+    knownFor: "Invented the relational model behind SQL databases",
+    fields: ["Algorithms & Theory", "Mathematics"],
+    sourceUrl: wiki("Edgar_F._Codd"),
+    noPortraitReason: "No freely licensed photo exists on Wikimedia Commons.",
+    bio: `Edgar "Ted" Codd was a British mathematician who flew with the Royal Air Force during the Second World War, studied at Oxford, and moved to the United States to work for IBM as a programming mathematician.
+
+In 1970, at IBM's San Jose research laboratory, he published "A Relational Model of Data for Large Shared Data Banks". It proposed storing data in simple tables and querying it with mathematical logic, instead of navigating chains of linked records, freeing programs from the details of how data is stored.
+
+The idea led to SQL and to relational databases such as IBM's DB2, Oracle and PostgreSQL, which hold most of the world's business data. Codd received the Turing Award in 1981.`,
+  },
+  {
+    slug: "leslie-lamport",
+    name: "Leslie Lamport",
+    born: "1941-02-07",
+    POB: "New York City, USA",
+    knownFor: "Laid the foundations of distributed systems; created LaTeX",
+    fields: ["Algorithms & Theory", "Software Engineering"],
+    sourceUrl: wiki("Leslie_Lamport"),
+    portrait: { file: "Leslie Lamport.jpg", credit: "Leslie Lamport · Copyrighted free use" },
+    bio: `Leslie Lamport studied mathematics at MIT and Brandeis University and worked at SRI International and Digital Equipment Corporation before joining Microsoft Research in 2001.
+
+His 1978 paper on time, clocks and the ordering of events showed how computers without a shared clock can agree on the order in which things happen, introducing what are now called Lamport clocks. He went on to devise the Paxos consensus algorithm, co-author the Byzantine generals problem and create the TLA+ specification language, ideas that underpin today's cloud databases and replicated services.
+
+He also wrote LaTeX, the document preparation system built on Donald Knuth's TeX that is used for most scientific papers. Lamport received the Turing Award in 2013.`,
+  },
+  {
+    slug: "brian-kernighan",
+    name: "Brian Kernighan",
+    born: "1942-01-30",
+    POB: "Toronto, Ontario, Canada",
+    knownFor: "Co-wrote The C Programming Language; co-created AWK",
+    fields: ["Programming Languages", "Operating Systems"],
+    sourceUrl: wiki("Brian_Kernighan"),
+    portrait: { file: "Brian Kernighan in 2012 at Bell Labs 1.jpg", credit: "Ben Lowe · CC BY 2.0" },
+    bio: `Brian Kernighan is a Canadian computer scientist who joined Bell Labs in 1969, where he worked alongside Ken Thompson and Dennis Ritchie as Unix took shape.
+
+He co-wrote The C Programming Language with Ritchie in 1978, the book that taught C to generations of programmers and popularised the "hello, world" example. He also created or co-created many Unix tools, including the AWK text-processing language with Alfred Aho and Peter Weinberger.
+
+His clear books on programming, including The Elements of Programming Style and The Practice of Programming, are classics. Since 2000 he has been a professor of computer science at Princeton University.`,
+  },
+  {
+    slug: "ivan-sutherland",
+    name: "Ivan Sutherland",
+    born: "1938-05-16",
+    POB: "Hastings, Nebraska, USA",
+    knownFor: "Created Sketchpad and pioneered computer graphics",
+    fields: ["Human-Computer Interaction", "Hardware"],
+    sourceUrl: wiki("Ivan_Sutherland"),
+    portrait: { file: "Ivan Sutherland at CHM.jpg", credit: "Dick Lyon · CC BY-SA 3.0" },
+    bio: `For his 1963 PhD thesis at MIT, Ivan Sutherland created Sketchpad, a program that let people draw directly on a screen with a light pen. It introduced ideas such as zooming, constraints and reusable master drawings, and is regarded as an ancestor of graphical user interfaces and computer-aided design.
+
+In 1968, with students including Bob Sproull, he built one of the first head-mounted displays, an early step towards virtual and augmented reality. With David Evans he founded Evans & Sutherland, which made graphics systems and flight simulators, and he taught at Harvard, the University of Utah and Caltech.
+
+Sutherland later worked on asynchronous circuits that run without a global clock. He received the Turing Award in 1988.`,
+  },
+  {
+    slug: "jim-gray",
+    name: "Jim Gray",
+    born: "1944-01-12",
+    died: "2012-01-28",
+    POB: "San Francisco, California, USA",
+    knownFor: "Pioneered database transactions",
+    fields: ["Algorithms & Theory", "Software Engineering"],
+    sourceUrl: wiki("Jim_Gray_(computer_scientist)"),
+    noPortraitReason: "The only free photo is a distant stage shot with a large projection of his face.",
+    bio: `Jim Gray earned the first PhD in computer science awarded by the University of California, Berkeley, in 1969, and went on to work at IBM, Tandem Computers, Digital Equipment Corporation and Microsoft Research.
+
+At IBM he helped build System R, one of the first relational databases, and formalised the transaction: a group of changes that either all happen or none do, even if the computer crashes. His work on locking, logging and recovery made reliable banking, booking and e-commerce systems possible, and his book Transaction Processing became the field's standard reference.
+
+He later built huge scientific databases such as SkyServer for astronomy. Gray received the Turing Award in 1998. He was lost at sea while sailing near San Francisco in January 2007 and was declared legally dead in 2012.`,
+  },
+
+  // ---------------------------------------------------------------- second batch: chips & industry
+  {
+    slug: "robert-noyce",
+    name: "Robert Noyce",
+    born: "1927-12-12",
+    died: "1990-06-03",
+    POB: "Burlington, Iowa, USA",
+    knownFor: "Co-invented the integrated circuit; co-founded Intel",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("Robert_Noyce"),
+    portrait: { file: "Robert Noyce with Motherboard 1959.png", credit: "Intel Free Press · CC BY-SA 2.0" },
+    bio: `Robert Noyce studied physics at Grinnell College and MIT, then joined William Shockley's semiconductor laboratory in California. In 1957 he and seven colleagues, the "traitorous eight", left to found Fairchild Semiconductor.
+
+At Fairchild in 1959, Noyce devised a practical monolithic integrated circuit, built with the planar process, in which all the components of a circuit are made together on a single piece of silicon. Together with Jack Kilby's independent invention at Texas Instruments, it made modern electronics possible.
+
+In 1968 Noyce and Gordon Moore founded Intel, which went on to create the first commercial microprocessor. His informal, unhierarchical management style shaped the culture of Silicon Valley and earned him the nickname "the Mayor of Silicon Valley".`,
+  },
+  {
+    slug: "gordon-moore",
+    name: "Gordon Moore",
+    born: "1929-01-03",
+    died: "2023-03-24",
+    POB: "Pescadero, California, USA",
+    knownFor: "Co-founded Intel; formulated Moore's law",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("Gordon_Moore"),
+    portrait: {
+      file: "Rajiv L Gupta George Barclay Gordon Moore ID2004 (cropped, Moore).JPG",
+      credit: "Science History Institute · CC BY-SA 3.0",
+    },
+    bio: `Gordon Moore earned a PhD in chemistry at Caltech and, like Robert Noyce, worked at Shockley Semiconductor before co-founding Fairchild Semiconductor in 1957.
+
+In a 1965 article he observed that the number of components on an integrated circuit was doubling every year and predicted the trend would continue; in 1975 he revised the pace to roughly every two years. "Moore's law" became the industry's roadmap and a shorthand for the exponential growth of computing power.
+
+In 1968 he co-founded Intel with Noyce and later served as its chief executive and chairman. With his wife Betty he founded the Gordon and Betty Moore Foundation, a major supporter of science, conservation and patient care.`,
+  },
+  {
+    slug: "jack-kilby",
+    name: "Jack Kilby",
+    born: "1923-11-08",
+    died: "2005-06-20",
+    POB: "Jefferson City, Missouri, USA",
+    knownFor: "Invented the integrated circuit",
+    fields: ["Hardware"],
+    sourceUrl: wiki("Jack_Kilby"),
+    portrait: { file: "Jack Kilby (cropped).png", credit: "James R. Biard · CC BY-SA 4.0" },
+    bio: `Jack Kilby grew up in Kansas, studied electrical engineering at the University of Illinois, and joined Texas Instruments in Dallas in 1958.
+
+That summer, while most of his colleagues were on holiday, he worked on the problem of wiring together ever more components. On 12 September 1958 he demonstrated the first working integrated circuit, a single piece of germanium holding all the parts of an oscillator. Robert Noyce independently invented a silicon version months later.
+
+Kilby also co-invented the handheld electronic calculator and the thermal printer. He received the Nobel Prize in Physics in 2000 for his part in the invention of the integrated circuit.`,
+  },
+  {
+    slug: "federico-faggin",
+    name: "Federico Faggin",
+    born: "1941-12-01",
+    POB: "Vicenza, Italy",
+    knownFor: "Designed the first commercial microprocessor, the Intel 4004",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("Federico_Faggin"),
+    portrait: { file: "Federico Faggin (cropped).jpg", credit: "Intel Free Press · CC BY-SA 2.0" },
+    bio: `Federico Faggin studied physics at the University of Padua and moved to Silicon Valley in 1968. At Fairchild Semiconductor he developed silicon-gate technology, a faster and denser way to build integrated circuits.
+
+At Intel in 1970 he led the design of the 4004, built for the Japanese calculator maker Busicom and released in 1971 as the world's first commercial microprocessor: an entire processor on a single chip. He also led work on the 8008 and 8080.
+
+In 1974 he co-founded Zilog, whose Z80 processor powered many early home computers and game consoles. He later co-founded Synaptics, a pioneer of touchpads and touchscreens.`,
+  },
+  {
+    slug: "jensen-huang",
+    name: "Jensen Huang",
+    born: "1963-02-17",
+    POB: "Taipei, Taiwan",
+    knownFor: "Co-founded Nvidia and made the GPU the engine of AI",
+    fields: ["Hardware", "Entrepreneurship", "Artificial Intelligence"],
+    sourceUrl: wiki("Jensen_Huang"),
+    portrait: { file: "Jensen Huang Stanford 2026-04-30 010 (cropped).jpg", credit: "Anderseidesvik · CC BY-SA 4.0" },
+    bio: `Jensen Huang was born in Taiwan and moved to the United States as a child. He studied electrical engineering at Oregon State University and Stanford, and worked as a chip designer at LSI Logic and AMD.
+
+In 1993 he co-founded Nvidia, famously planned over meals at a Denny's restaurant, and he has led it as chief executive ever since. In 1999 Nvidia popularised the term "graphics processing unit" with the GeForce 256, and in 2006 it introduced CUDA, which let programmers use GPUs for general-purpose computing.
+
+GPUs turned out to be ideal for training neural networks, and Nvidia's hardware became the engine of the deep learning and generative AI boom, making it one of the world's most valuable companies.`,
+  },
+  {
+    slug: "lisa-su",
+    name: "Lisa Su",
+    born: "1969-11-07",
+    POB: "Tainan, Taiwan",
+    knownFor: "Led AMD's turnaround as chief executive",
+    fields: ["Hardware", "Entrepreneurship"],
+    sourceUrl: wiki("Lisa_Su"),
+    portrait: { file: "SXSW-2024-alih-OB7A0861-Lisa Su (cropped 3).jpg", credit: "Fuzheado · CC BY 4.0" },
+    bio: `Lisa Su was born in Taiwan and grew up in New York. She earned bachelor's, master's and doctoral degrees in electrical engineering at MIT, where her research helped pioneer silicon-on-insulator technology.
+
+At IBM she worked on copper interconnects for chips and helped develop the Cell processor used in the PlayStation 3. After senior roles at Freescale Semiconductor, she joined AMD in 2012.
+
+Su became AMD's chief executive in 2014, when the company was struggling. Under her leadership the Zen processor architecture made AMD competitive again in PCs and data centres, and AMD became a major supplier of chips for supercomputers and AI.`,
+  },
+
+  // ---------------------------------------------------------------- second batch: modern languages & AI
+  {
+    slug: "brendan-eich",
+    name: "Brendan Eich",
+    born: "1961-07-04",
+    POB: "Pittsburgh, Pennsylvania, USA",
+    knownFor: "Created JavaScript; co-founded Mozilla",
+    fields: ["Programming Languages", "Web & Internet", "Open Source"],
+    sourceUrl: wiki("Brendan_Eich"),
+    portrait: { file: "Brendan Eich Mozilla Foundation official photo.jpg", credit: "Darcy Padilla · CC BY-SA 3.0" },
+    bio: `Brendan Eich studied mathematics and computer science at Santa Clara University and the University of Illinois, and worked on operating systems and networking at Silicon Graphics and MicroUnity before joining Netscape in 1995.
+
+At Netscape he created JavaScript in about ten days in May 1995, as a scripting language to make web pages interactive. Standardised as ECMAScript, it became the language of every web browser and, through Node.js, of servers too. It is now one of the most widely used programming languages in the world.
+
+Eich co-founded the Mozilla project in 1998, which produced the Firefox browser, and served as its chief technology officer. In 2015 he co-founded Brave Software, maker of the privacy-focused Brave browser.`,
+  },
+  {
+    slug: "yukihiro-matsumoto",
+    name: "Yukihiro Matsumoto",
+    born: "1965-04-14",
+    POB: "Osaka Prefecture, Japan",
+    knownFor: "Created the Ruby programming language",
+    fields: ["Programming Languages", "Open Source"],
+    sourceUrl: wiki("Yukihiro_Matsumoto"),
+    portrait: { file: "Yukihiro Matsumoto (2018).jpg", credit: "Christopher Adams · CC BY 2.0" },
+    bio: `Yukihiro "Matz" Matsumoto taught himself programming as a teenager and studied information science at the University of Tsukuba. He wanted a scripting language that was more powerful than Perl and more object-oriented than Python.
+
+He began Ruby in 1993 and released it publicly in 1995. Designed to make programmers happy, Ruby treats everything as an object and favours expressive, readable code. It spread worldwide after 2004 with the Ruby on Rails web framework, which powers sites such as GitHub and Shopify.
+
+Matsumoto continues to lead Ruby's development, and has worked at Heroku and chaired the Ruby Association in Japan.`,
+  },
+  {
+    slug: "anders-hejlsberg",
+    name: "Anders Hejlsberg",
+    born: "1960-12-02",
+    POB: "Copenhagen, Denmark",
+    knownFor: "Created Turbo Pascal, Delphi, C# and TypeScript",
+    fields: ["Programming Languages", "Software Engineering"],
+    sourceUrl: wiki("Anders_Hejlsberg"),
+    portrait: { file: "Anders Hejlsberg.jpg", credit: "DBegley · CC BY 2.0" },
+    bio: `Anders Hejlsberg studied engineering at the Technical University of Denmark and wrote a fast Pascal compiler for small computers, which Borland released in 1983 as Turbo Pascal. Its speed and built-in editor made it hugely popular with programmers on early PCs.
+
+At Borland he became chief architect of Delphi, a visual development environment for Windows. He joined Microsoft in 1996, where he led the design of C#, released in 2000 as part of the .NET platform.
+
+In 2012 he co-designed TypeScript, which adds static types to JavaScript and has become one of the most popular languages for building large web applications.`,
+  },
+  {
+    slug: "fei-fei-li",
+    name: "Fei-Fei Li",
+    born: "1976-07-03",
+    POB: "Beijing, China",
+    knownFor: "Created ImageNet, which sparked the deep learning boom",
+    fields: ["Artificial Intelligence"],
+    sourceUrl: wiki("Fei-Fei_Li"),
+    portrait: { file: "Fei-Fei Li at AI for Good 2017.jpg", credit: "ITU Pictures · CC BY 2.0" },
+    bio: `Fei-Fei Li moved from China to the United States at 15 and helped run her family's dry-cleaning business while studying physics at Princeton. She went on to earn a PhD in electrical engineering at Caltech.
+
+In 2007 she started ImageNet, a database of millions of labelled images organised by category, built with the help of crowdsourced workers. Its annual competition gave computer vision researchers a common benchmark, and the 2012 winner, AlexNet, showed that deep neural networks could far outperform older methods, launching the modern AI boom.
+
+Li is a professor at Stanford University and co-director of its Institute for Human-Centered Artificial Intelligence. She co-founded the nonprofit AI4ALL to widen access to AI education, and in 2024 founded the spatial intelligence company World Labs.`,
+  },
+  {
+    slug: "yann-lecun",
+    name: "Yann LeCun",
+    born: "1960-07-08",
+    POB: "Soisy-sous-Montmorency, France",
+    knownFor: "Pioneered convolutional neural networks",
+    fields: ["Artificial Intelligence"],
+    sourceUrl: wiki("Yann_LeCun"),
+    portrait: { file: "Yann LeCun - 2025 (cropped).jpg", credit: "École polytechnique · CC BY-SA 2.0" },
+    bio: `Yann LeCun studied electrical engineering in Paris and earned his PhD at Pierre and Marie Curie University, where he worked on an early form of backpropagation, before joining Geoffrey Hinton's group in Toronto as a postdoctoral researcher.
+
+At Bell Labs in the late 1980s he developed convolutional neural networks, which learn to recognise patterns in images by scanning them with small filters. His LeNet system read handwritten digits on cheques for US banks, and convolutional networks became the basis of modern computer vision.
+
+LeCun became a professor at New York University in 2003 and founded Facebook's AI research lab in 2013, later serving as Meta's chief AI scientist. He shared the 2018 Turing Award with Hinton and Yoshua Bengio.`,
+  },
+  {
+    slug: "yoshua-bengio",
+    name: "Yoshua Bengio",
+    born: "1964-03-05",
+    POB: "Paris, France",
+    knownFor: "Pioneered deep learning and neural language models",
+    fields: ["Artificial Intelligence"],
+    sourceUrl: wiki("Yoshua_Bengio"),
+    portrait: { file: "Yoshua Bengio 2019 cropped.jpg", credit: "Maryse Boyce · CC BY 4.0" },
+    bio: `Yoshua Bengio was born in Paris and grew up in Montreal. He studied at McGill University and did postdoctoral work at MIT and Bell Labs before joining the Université de Montréal in 1993.
+
+Through the decades when neural networks were out of fashion, he kept working on them. His neural probabilistic language model of the early 2000s learned word embeddings, and his group's work on deep architectures and, later, attention mechanisms laid groundwork for today's large language models.
+
+Bengio founded Mila, the Quebec Artificial Intelligence Institute, now one of the largest academic deep learning centres in the world. He shared the 2018 Turing Award with Geoffrey Hinton and Yann LeCun, and has become a leading voice on AI safety.`,
+  },
+  {
+    slug: "demis-hassabis",
+    name: "Demis Hassabis",
+    born: "1976-07-27",
+    POB: "London, England",
+    knownFor: "Co-founded DeepMind; led AlphaGo and AlphaFold",
+    fields: ["Artificial Intelligence", "Entrepreneurship"],
+    sourceUrl: wiki("Demis_Hassabis"),
+    portrait: {
+      file: "Demis Hassabis, 2024 Nobel Prize Laureate in Chemistry 7 (cropped).jpg",
+      credit: "John Sears · CC BY-SA 4.0",
+    },
+    bio: `Demis Hassabis was a chess prodigy who became a video game designer as a teenager, co-designing the hit Theme Park at Bullfrog Productions before studying computer science at Cambridge. He later earned a PhD in cognitive neuroscience at University College London.
+
+In 2010 he co-founded DeepMind, which Google acquired in 2014. Its AlphaGo program defeated the Go champion Lee Sedol in 2016, a milestone many experts had thought was a decade away.
+
+DeepMind's AlphaFold then predicted the 3D structures of proteins with accuracy close to laboratory experiments, transforming biology. Hassabis shared the 2024 Nobel Prize in Chemistry with John Jumper and David Baker, was knighted in 2024, and leads Google DeepMind.`,
+  },
+  {
+    slug: "jimmy-wales",
+    name: "Jimmy Wales",
+    born: "1966-08-08",
+    POB: "Huntsville, Alabama, USA",
+    knownFor: "Co-founded Wikipedia",
+    fields: ["Web & Internet", "Open Source", "Entrepreneurship"],
+    sourceUrl: wiki("Jimmy_Wales"),
+    portrait: { file: "Jimmy Wales by Philip Romano (3x4 cropped).jpg", credit: "Philip Romano · CC BY-SA 4.0" },
+    bio: `Jimmy Wales studied finance and worked as an options trader in Chicago before co-founding the web portal Bomis in 1996.
+
+In 2000 he launched Nupedia, an online encyclopedia written by experts, with Larry Sanger as editor-in-chief. Its slow progress led them to start Wikipedia in January 2001, an encyclopedia anyone could edit using wiki software. It grew into the largest reference work in history, with tens of millions of articles in hundreds of languages.
+
+In 2003 Wales established the non-profit Wikimedia Foundation to run Wikipedia and its sister projects, keeping the site free and without advertising. He remains a member of the foundation's board.`,
   },
 ];
