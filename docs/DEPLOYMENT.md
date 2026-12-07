@@ -52,6 +52,16 @@ Nothing touches production until step 2. Steps 2–5 take about 15 minutes.
 
 Everyone is signed out once at the switch, because the session system changed. Passwords keep working: v1 hashes are verified and silently upgraded on the next sign-in.
 
+## Curated content
+
+`scripts/curate.ts` applies the reviewed content in `scripts/data/curation.ts`: corrected facts, consistent bios, credited Wikimedia Commons portraits and additional legends. Deploy the code first, then run it against production. Portraits are uploaded to Cloudinary, so the Cloudinary keys are needed as well:
+
+```bash
+docker compose run --rm --no-deps -e MONGO_URL -e CLOUDINARY_CLOUD_NAME -e CLOUDINARY_API_KEY -e CLOUDINARY_API_SECRET app npm run curate
+```
+
+Review the printed changes, then add `-- --apply`. Each legend is curated once (tracked by its `curation` field), so later edits made on the site are not overwritten unless you pass `--force`. Renamed legends keep their old URLs as permanent redirects.
+
 ## Rollback
 
 1. Revert the merge commit on `main`.

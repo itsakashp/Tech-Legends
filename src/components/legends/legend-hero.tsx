@@ -5,9 +5,10 @@ import Image from "next/image";
 import { useRef } from "react";
 import { PortraitFallback } from "./legend-card";
 import { portrait } from "@/lib/images/url";
+import type { LegendImage } from "@/lib/types";
 
 /** Portrait with a slow parallax drift and a glowing frame. */
-export function ParallaxPortrait({ image, name }: { image: string | null; name: string }) {
+export function ParallaxPortrait({ image, name }: { image: LegendImage | null; name: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
@@ -23,12 +24,25 @@ export function ParallaxPortrait({ image, name }: { image: string | null; name: 
     >
       {image ? (
         <motion.div style={{ y, scale }} className="absolute inset-0">
-          <Image src={portrait(image)} alt={name} fill priority sizes="(min-width: 1024px) 420px, 100vw" className="skeleton object-cover" />
+          <Image src={portrait(image.url)} alt={name} fill priority sizes="(min-width: 1024px) 420px, 100vw" className="skeleton object-cover" />
         </motion.div>
       ) : (
         <PortraitFallback name={name} />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+      {image?.credit && <PhotoCredit image={image} className="absolute bottom-3 right-3 max-w-[85%]" />}
     </motion.div>
+  );
+}
+
+export function PhotoCredit({ image, className }: { image: LegendImage; className?: string }) {
+  const text = `Photo: ${image.credit}`;
+  const cls = `inline-block max-w-full rounded-full bg-black/55 px-2.5 py-1 text-[10px] leading-tight text-white/85 backdrop-blur ${className ?? ""}`;
+  return image.creditUrl ? (
+    <a href={image.creditUrl} target="_blank" rel="noopener noreferrer" className={`${cls} truncate hover:text-white hover:underline`}>
+      {text}
+    </a>
+  ) : (
+    <span className={`${cls} truncate`}>{text}</span>
   );
 }

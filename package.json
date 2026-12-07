@@ -16,7 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
-    "migrate": "tsx scripts/migrate-v2.ts"
+    "migrate": "tsx scripts/migrate-v2.ts",
+    "curate": "tsx scripts/curate.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

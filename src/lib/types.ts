@@ -1,4 +1,4 @@
-export type LegendImage = { url: string; filename: string };
+export type LegendImage = { url: string; filename: string; credit?: string; creditUrl?: string };
 
 export type LegendCardData = {
   id: string;

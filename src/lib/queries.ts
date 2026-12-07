@@ -215,7 +215,7 @@ type DetailDoc = {
   quote?: string;
   quoteSource?: string;
   sourceUrl?: string;
-  images?: { url: string; filename: string }[];
+  images?: { url: string; filename: string; credit?: string; creditUrl?: string }[];
   author?: { _id: Types.ObjectId; username: string } | null;
   comments?: Types.ObjectId[];
   featured?: boolean;
@@ -229,6 +229,13 @@ export async function findLegendRef(param: string) {
   await dbConnect();
   const filter = isObjectId(param) ? { _id: param } : { slug: param.toLowerCase() };
   return Legend.findOne(filter).select("_id slug author name").lean();
+}
+
+/** Current slug of a legend that used to live at `slug` (renamed legends keep working). */
+export async function findMovedLegend(slug: string): Promise<string | null> {
+  await dbConnect();
+  const doc = await Legend.findOne({ previousSlugs: slug.toLowerCase() }).select("slug").lean();
+  return doc?.slug ?? null;
 }
 
 export async function getLegendDetail(param: string, viewer: CurrentUser | null): Promise<LegendDetailData | null> {
@@ -258,7 +265,12 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
     quote: doc.quote || "",
     quoteSource: doc.quoteSource || "",
     sourceUrl: doc.sourceUrl || "",
-    images: (doc.images ?? []).map(({ url, filename }) => ({ url, filename })),
+    images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({
+      url,
+      filename,
+      ...(credit ? { credit } : {}),
+      ...(creditUrl ? { creditUrl } : {}),
+    })),
     author: doc.author ? { username: doc.author.username } : null,
     createdAt: (doc.createdAt ?? doc._id.getTimestamp()).toISOString(),
     updatedAt: iso(doc.updatedAt),
