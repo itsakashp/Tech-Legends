@@ -13,7 +13,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
     "migrate": "tsx scripts/migrate-v2.ts"
