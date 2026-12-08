@@ -52,6 +52,15 @@ Nothing touches production until step 2. Steps 2–5 take about 15 minutes.
 
 Everyone is signed out once at the switch, because the session system changed. Passwords keep working: v1 hashes are verified and silently upgraded on the next sign-in.
 
+## Search engines
+
+1. In Google Search Console, add a **URL prefix** property for `https://techlegends.onrender.com/` and pick **HTML tag** verification.
+2. Copy only the `content` value from the tag (`<meta name="google-site-verification" content="THIS-PART" />`).
+3. On Render, add the environment variable `GOOGLE_SITE_VERIFICATION` with that value and save. Render redeploys automatically.
+4. Once the deploy is live, click **Verify** in Search Console, then submit `https://techlegends.onrender.com/sitemap.xml` under **Sitemaps**.
+
+Keep the variable in place afterwards: Google re-checks it periodically. Bing Webmaster Tools works the same way with `BING_SITE_VERIFICATION` (or import the site straight from Search Console).
+
 ## Curated content
 
 `scripts/curate.ts` applies the reviewed content in `scripts/data/curation.ts`: corrected facts, consistent bios, credited Wikimedia Commons portraits and additional legends. Deploy the code first, then run it against production. Portraits are uploaded to Cloudinary, so the Cloudinary keys are needed as well:

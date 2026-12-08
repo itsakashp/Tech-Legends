@@ -16,15 +16,25 @@ const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grot
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
-export const metadata: Metadata = {
+/** Search engine ownership tags, set as environment variables so no code change is needed. */
+function verification(): Metadata["verification"] {
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const bing = process.env.BING_SITE_VERIFICATION?.trim();
+  if (!google && !bing) return undefined;
+  return { ...(google ? { google } : {}), ...(bing ? { other: { "msvalidate.01": bing } } : {}) };
+}
+
+// Read per request so verification codes added on Render apply without a rebuild.
+export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(siteUrl()),
+  verification: verification(),
   title: { default: "Tech Legends · The people who built computing", template: "%s · Tech Legends" },
   description:
     "A community tribute to the pioneers of computing: browse legends from Ada Lovelace to Linus Torvalds, explore the timeline, and add your own.",
   applicationName: "Tech Legends",
   openGraph: { type: "website", siteName: "Tech Legends" },
   twitter: { card: "summary_large_image" },
-};
+});
 
 export const viewport: Viewport = {
   themeColor: [
