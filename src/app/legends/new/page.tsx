@@ -5,7 +5,7 @@ import { requireUserOrRedirect } from "@/lib/auth/guards";
 export const metadata: Metadata = { title: "Add a legend", robots: { index: false } };
 
 export default async function NewLegendPage() {
-  await requireUserOrRedirect("/legends/new");
+  const user = await requireUserOrRedirect("/legends/new");
   return (
     <section className="mx-auto max-w-6xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
       <header className="mb-10">
@@ -15,7 +15,7 @@ export default async function NewLegendPage() {
         </h1>
         <p className="mt-4 max-w-xl text-muted">Honour someone who shaped computing. Check that they aren&apos;t already here first.</p>
       </header>
-      <LegendForm defaults={EMPTY_LEGEND} />
+      <LegendForm defaults={EMPTY_LEGEND} isAdmin={user.role === "admin"} />
     </section>
   );
 }

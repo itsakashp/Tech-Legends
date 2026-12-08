@@ -87,7 +87,12 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     quote: input.quote,
     quoteSource: input.quoteSource,
     sourceUrl: input.sourceUrl,
-    images: input.images.map(({ url, filename }) => ({ url, filename, ...credits.get(filename) })),
+    // Admins edit photo credits in the form; for everyone else existing credits are kept as they are.
+    images: input.images.map(({ url, filename, credit, creditUrl }) =>
+      user.role === "admin"
+        ? { url, filename, ...(credit ? { credit } : {}), ...(creditUrl ? { creditUrl } : {}) }
+        : { url, filename, ...credits.get(filename) },
+    ),
   };
 
   let slug: string;

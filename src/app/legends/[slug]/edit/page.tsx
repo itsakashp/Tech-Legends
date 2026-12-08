@@ -25,7 +25,7 @@ export default async function EditLegendPage({ params }: { params: Promise<{ slu
           Edit <span className="text-gradient">{legend.values.name}</span>
         </h1>
       </header>
-      <LegendForm id={legend.id} defaults={legend.values} />
+      <LegendForm id={legend.id} defaults={legend.values} isAdmin={user.role === "admin"} />
     </section>
   );
 }

@@ -354,7 +354,12 @@ export async function getLegendForEdit(param: string) {
       quote: doc.quote || "",
       quoteSource: doc.quoteSource || "",
       sourceUrl: doc.sourceUrl || "",
-      images: (doc.images ?? []).map(({ url, filename }) => ({ url, filename })),
+      images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({
+        url,
+        filename,
+        ...(credit ? { credit } : {}),
+        ...(creditUrl ? { creditUrl } : {}),
+      })),
     },
   };
 }

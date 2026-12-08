@@ -1,6 +1,9 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, Star, X } from "lucide-react";
+import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useRef, useState, type ComponentProps, type DragEvent } from "react";
@@ -17,6 +20,8 @@ export type UploadItem = {
   preview?: string;
   progress?: number;
   error?: string;
+  credit?: string;
+  creditUrl?: string;
 };
 
 function upload(file: File, onProgress: (p: number) => void) {
@@ -42,9 +47,18 @@ function upload(file: File, onProgress: (p: number) => void) {
   });
 }
 
-export function Uploader({ items, onChange }: { items: UploadItem[]; onChange: (update: (prev: UploadItem[]) => UploadItem[]) => void }) {
+export function Uploader({
+  items,
+  onChange,
+  canEditCredits = false,
+}: {
+  items: UploadItem[];
+  onChange: (update: (prev: UploadItem[]) => UploadItem[]) => void;
+  canEditCredits?: boolean;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [editing, setEditing] = useState<UploadItem | null>(null);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -165,6 +179,14 @@ export function Uploader({ items, onChange }: { items: UploadItem[]; onChange: (
                     <Star className="size-3 fill-current text-lime" /> Cover
                   </span>
                 )}
+                {item.credit && (
+                  <span
+                    title={item.credit}
+                    className="absolute right-2 top-2 max-w-[70%] truncate rounded-full bg-black/60 px-2 py-1 text-[10px] text-white/90 backdrop-blur"
+                  >
+                    © {item.credit}
+                  </span>
+                )}
                 {item.progress !== undefined && (
                   <div className="absolute inset-0 grid place-items-center bg-black/50">
                     <LoaderCircle className="size-6 animate-spin text-white" />
@@ -181,6 +203,11 @@ export function Uploader({ items, onChange }: { items: UploadItem[]; onChange: (
                     <IconButton label="Move later" onClick={() => move(i, 1)} disabled={i === items.length - 1}>
                       <ArrowRight />
                     </IconButton>
+                    {canEditCredits && item.progress === undefined && (
+                      <IconButton label="Edit photo credit" onClick={() => setEditing(item)}>
+                        <span className="text-[13px] font-semibold leading-none">©</span>
+                      </IconButton>
+                    )}
                   </div>
                   <IconButton label="Remove image" onClick={() => remove(item)} disabled={item.progress !== undefined}>
                     <X />
@@ -191,7 +218,64 @@ export function Uploader({ items, onChange }: { items: UploadItem[]; onChange: (
           </AnimatePresence>
         </ul>
       )}
+      <CreditDialog
+        item={editing}
+        onClose={() => setEditing(null)}
+        onSave={(credit, creditUrl) => {
+          const key = editing?.key;
+          onChange((prev) => prev.map((it) => (it.key === key ? { ...it, credit, creditUrl } : it)));
+          setEditing(null);
+        }}
+      />
     </div>
+  );
+}
+
+/** Admin-only editor for a photo's attribution line and source link. */
+function CreditDialog({
+  item,
+  onClose,
+  onSave,
+}: {
+  item: UploadItem | null;
+  onClose: () => void;
+  onSave: (credit: string | undefined, creditUrl: string | undefined) => void;
+}) {
+  return (
+    <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
+      {item && (
+        <DialogContent
+          title="Photo credit"
+          description="Shown on the portrait, e.g. “Jane Doe · CC BY 4.0”. Link to the photo's source page so readers can see its licence."
+        >
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              const credit = String(data.get("credit") ?? "").trim();
+              const creditUrl = String(data.get("creditUrl") ?? "").trim();
+              onSave(credit || undefined, creditUrl || undefined);
+            }}
+          >
+            <Field label="Credit" htmlFor="credit">
+              <Input id="credit" name="credit" defaultValue={item.credit} maxLength={120} placeholder="Author · Licence" autoFocus />
+            </Field>
+            <Field label="Source link" htmlFor="creditUrl" optional hint="https:// link, e.g. the Wikimedia Commons file page.">
+              <Input id="creditUrl" name="creditUrl" type="url" defaultValue={item.creditUrl} placeholder="https://commons.wikimedia.org/wiki/File:…" />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <DialogClose asChild>
+                <Button type="button" variant="ghost">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit">Save credit</Button>
+            </div>
+          </form>
+        </DialogContent>
+      )}
+    </Dialog>
   );
 }
 
