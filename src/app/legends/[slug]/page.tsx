@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Comments } from "@/components/comments/comments";
+import { LegendConnections } from "@/components/connections/legend-connections";
 import { Gallery } from "@/components/legends/gallery";
 import { FavoriteButton, OwnerActions, ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
@@ -11,6 +12,7 @@ import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/compo
 import { Avatar } from "@/components/ui/avatar";
 import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getLegendConnections } from "@/lib/connection-queries";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
@@ -44,7 +46,11 @@ export default async function LegendPage({ params }: Props) {
     if (moved) permanentRedirect(`/legends/${moved}`);
     notFound();
   }
-  const [{ prev, next }, related] = await Promise.all([getNeighbors(legend.id), getRelated(legend, 4)]);
+  const [{ prev, next }, related, connections] = await Promise.all([
+    getNeighbors(legend.id),
+    getRelated(legend, 4),
+    getLegendConnections(legend.id, viewer),
+  ]);
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   const age = ageLabel(legend.born, legend.died);
   const loginHref = `/login?next=${encodeURIComponent(`/legends/${legend.slug}`)}`;
@@ -184,6 +190,16 @@ export default async function LegendPage({ params }: Props) {
               <Gallery images={legend.images} name={legend.name} />
             </Reveal>
           )}
+
+          <Reveal>
+            <LegendConnections
+              legend={{ id: legend.id, slug: legend.slug, name: legend.name }}
+              groups={connections.groups}
+              removable={connections.removable}
+              signedIn={Boolean(viewer)}
+              loginHref={loginHref}
+            />
+          </Reveal>
 
           <Comments legendId={legend.id} initial={legend.comments} viewer={viewer?.username ?? null} loginHref={loginHref} />
         </div>

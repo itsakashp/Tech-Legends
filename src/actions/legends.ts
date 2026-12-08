@@ -11,6 +11,7 @@ import { uniqueSlug } from "@/lib/slug";
 import type { ActionResult } from "@/lib/types";
 import { fieldErrors, legendSchema } from "@/lib/validation";
 import { Comment } from "@/models/Comment";
+import { Connection } from "@/models/Connection";
 import { Legend } from "@/models/Legend";
 import { Report } from "@/models/Report";
 import { User } from "@/models/User";
@@ -127,6 +128,7 @@ export async function deleteLegend(id: string): Promise<ActionResult> {
   if (!canModify(user, legend.author)) return { ok: false, error: "You can only delete legends you posted." };
 
   await Promise.all([
+    Connection.deleteMany({ $or: [{ from: legend._id }, { to: legend._id }] }),
     Comment.deleteMany({ _id: { $in: legend.comments } }),
     Report.deleteMany({ comment: { $in: legend.comments } }),
     User.updateMany({ favorites: legend._id }, { $pull: { favorites: legend._id } }),

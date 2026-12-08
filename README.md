@@ -42,6 +42,7 @@ You only need Docker.
 docker compose up -d
 docker compose exec app npm run seed
 docker compose exec app npm run curate -- --apply   # optional: the full 38-legend set with Commons portraits
+docker compose exec app npm run connections -- --apply   # optional: curated connections between them
 ```
 
 Open <http://localhost:3000>.
@@ -61,6 +62,7 @@ npm run build       # production build
 npm run seed -- --legacy   # v1-shaped data, for rehearsing the migration
 npm run migrate            # dry-run the v1 → v2 migration (add --apply to write)
 npm run curate             # dry-run the curated content in scripts/data/curation.ts (add --apply to write)
+npm run connections        # dry-run the curated connections in scripts/data/connections.ts (add --apply to write)
 ```
 
 ## Environment variables
