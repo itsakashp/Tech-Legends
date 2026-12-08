@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [legends, birthdays] = await Promise.all([getTimeline(), getBirthdayCalendar()]);
   return [
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/play`, changeFrequency: "daily", priority: 0.6 },
     { url: `${base}/legends`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/timeline`, changeFrequency: "weekly", priority: 0.7 },
     ...legends.map((l) => ({ url: `${base}/legends/${l.slug}`, changeFrequency: "weekly" as const, priority: 0.8 })),
