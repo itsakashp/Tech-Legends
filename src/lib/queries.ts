@@ -99,8 +99,8 @@ function relevanceScore(terms: string[]) {
     (Object.keys(FIELD_WEIGHTS) as SearchField[]).map((f) => {
       const regex = escapeRegex(term);
       const hit =
-        f === "fields"
-          ? { $anyElementTrue: [{ $map: { input: { $ifNull: ["$fields", []] }, as: "x", in: { $regexMatch: { input: "$$x", regex, options: "i" } } } }] }
+        f === "fields" || f === "awards"
+          ? { $anyElementTrue: [{ $map: { input: { $ifNull: [`$${f}`, []] }, as: "x", in: { $regexMatch: { input: "$$x", regex, options: "i" } } } }] }
           : { $regexMatch: { input: { $ifNull: [`$${f}`, ""] }, regex, options: "i" } };
       return { $cond: [hit, FIELD_WEIGHTS[f], 0] };
     }),
@@ -111,7 +111,7 @@ function relevanceScore(terms: string[]) {
 export async function listLegends({ q, field, era, sort = "timeline", page = 1 }: ListParams) {
   await dbConnect();
   const match: Record<string, unknown> = {};
-  // Every term must appear somewhere: name, achievements, fields, birthplace, quote or biography.
+  // Every term must appear somewhere: name, achievements, fields, awards, birthplace, quote or biography.
   const terms = q ? searchTerms(q.slice(0, 80)) : [];
   if (terms.length) {
     match.$and = terms.map((term) => {
@@ -249,6 +249,8 @@ type DetailDoc = {
   quote?: string;
   quoteSource?: string;
   sourceUrl?: string;
+  wikidataId?: string;
+  awards?: string[];
   images?: { url: string; filename: string; credit?: string; creditUrl?: string }[];
   author?: { _id: Types.ObjectId; username: string } | null;
   comments?: Types.ObjectId[];
@@ -310,6 +312,8 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
     quote: doc.quote || "",
     quoteSource: doc.quoteSource || "",
     sourceUrl: doc.sourceUrl || "",
+    wikidataId: doc.wikidataId || "",
+    awards: doc.awards ?? [],
     images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({
       url,
       filename,
@@ -406,6 +410,8 @@ export async function getLegendForEdit(param: string) {
       quote: doc.quote || "",
       quoteSource: doc.quoteSource || "",
       sourceUrl: doc.sourceUrl || "",
+      awards: (doc.awards ?? []).join("\n"),
+      wikidataId: doc.wikidataId || "",
       images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({
         url,
         filename,

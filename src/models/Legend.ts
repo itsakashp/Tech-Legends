@@ -27,6 +27,10 @@ const LegendSchema = new Schema(
     quote: { type: String, trim: true },
     quoteSource: { type: String, trim: true },
     sourceUrl: { type: String, trim: true },
+    /** Wikidata item the facts were filled from, e.g. "Q7251". */
+    wikidataId: { type: String, trim: true },
+    /** Notable honours, best known first. */
+    awards: { type: [String], default: undefined },
     images: { type: [ImageSchema], default: [] },
     author: { type: Schema.Types.ObjectId, ref: "User" },
     comments: [{ type: Schema.Types.ObjectId, ref: "Comment" }],
@@ -42,6 +46,7 @@ LegendSchema.index({ slug: 1 }, { unique: true, sparse: true });
 LegendSchema.index({ born: 1 });
 LegendSchema.index({ fields: 1 });
 LegendSchema.index({ previousSlugs: 1 }, { sparse: true });
+LegendSchema.index({ wikidataId: 1 }, { sparse: true });
 
 export type LegendDoc = InferSchemaType<typeof LegendSchema> & { _id: mongoose.Types.ObjectId };
 

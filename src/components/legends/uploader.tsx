@@ -22,6 +22,8 @@ export type UploadItem = {
   error?: string;
   credit?: string;
   creditUrl?: string;
+  /** Server receipt for a credit written by the Commons photo import. */
+  creditToken?: string;
 };
 
 function upload(file: File, onProgress: (p: number) => void) {

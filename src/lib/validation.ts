@@ -21,6 +21,8 @@ export const imageRefSchema = z.object({
   url: z.string().min(1).max(500),
   filename: z.string().min(1).max(200),
   token: z.string().max(200).optional(),
+  /** Server receipt for a credit added by the Wikidata photo import. */
+  creditToken: z.string().max(200).optional(),
   /** Photo credit, e.g. "Jane Doe · CC BY 4.0". Only admins can set it. */
   credit: optionalText(120),
   creditUrl: z
@@ -49,6 +51,15 @@ export const legendSchema = z
       .optional()
       .transform((v) => v || undefined),
     images: z.array(imageRefSchema).max(LIMITS.imagesPerLegend, `Up to ${LIMITS.imagesPerLegend} images`).default([]),
+    awards: z
+      .array(z.string().trim().max(100, "Keep each award under 100 characters"))
+      .transform((list) => [...new Set(list.filter(Boolean))])
+      .pipe(z.array(z.string()).max(LIMITS.awards, `Up to ${LIMITS.awards} awards`))
+      .default([]),
+    wikidataId: z
+      .union([z.string().regex(/^Q[1-9]\d{0,11}$/, "Not a Wikidata item id"), z.literal("")])
+      .optional()
+      .transform((v) => v || undefined),
   })
   .refine((v) => !v.died || v.died > v.born, { path: ["died"], message: "Must be after the birth date" });
 

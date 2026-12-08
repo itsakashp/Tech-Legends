@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Cake, ExternalLink, Hourglass, MapPin, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, Hourglass, MapPin, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -15,6 +15,7 @@ import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
 import { findLegendRef, findMovedLegend, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
+import { wikidataUrl } from "@/lib/wikidata";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -57,7 +58,10 @@ export default async function LegendPage({ params }: Props) {
     ...(legend.died ? { deathDate: legend.died.slice(0, 10) } : {}),
     ...(legend.POB ? { birthPlace: legend.POB } : {}),
     ...(legend.images[0] ? { image: legend.images[0].url } : {}),
-    ...(legend.sourceUrl ? { sameAs: [legend.sourceUrl] } : {}),
+    ...(legend.awards.length ? { award: legend.awards } : {}),
+    ...(legend.sourceUrl || legend.wikidataId
+      ? { sameAs: [legend.sourceUrl, legend.wikidataId && wikidataUrl(legend.wikidataId)].filter(Boolean) }
+      : {}),
     url: `${siteUrl()}/legends/${legend.slug}`,
   };
 
@@ -121,6 +125,25 @@ export default async function LegendPage({ params }: Props) {
                 <p className="mt-2 font-medium">{legend.POB}</p>
               </StaggerItem>
             )}
+            {legend.awards.length > 0 && (
+              <StaggerItem className="glass rounded-3xl p-5 sm:col-span-2">
+                <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted">
+                  <Award className="size-4 text-violet" /> Awards and honours
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {legend.awards.map((award) => (
+                    <li key={award}>
+                      <Link
+                        href={`/legends?q=${encodeURIComponent(award)}`}
+                        className="font-medium underline-offset-4 transition hover:text-violet hover:underline"
+                      >
+                        {award}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </StaggerItem>
+            )}
           </Stagger>
 
           {legend.fields.length > 0 && (
@@ -165,15 +188,29 @@ export default async function LegendPage({ params }: Props) {
                   {p}
                 </p>
               ))}
-              {legend.sourceUrl && (
-                <a
-                  href={legend.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
-                >
-                  Read more at the source <ExternalLink className="size-3.5" />
-                </a>
+              {(legend.sourceUrl || legend.wikidataId) && (
+                <p className="flex flex-wrap gap-x-6 gap-y-2">
+                  {legend.sourceUrl && (
+                    <a
+                      href={legend.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
+                    >
+                      Read more at the source <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
+                  {legend.wikidataId && (
+                    <a
+                      href={wikidataUrl(legend.wikidataId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
+                    >
+                      Facts on Wikidata <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
+                </p>
               )}
             </section>
           </Reveal>
