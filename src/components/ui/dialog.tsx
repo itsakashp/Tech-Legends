@@ -26,7 +26,7 @@ export function DialogContent({
       <D.Content
         data-lenis-prevent
         className={cn(
-          "glass fixed left-1/2 top-1/2 z-[81] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl !bg-glass-strong p-6 shadow-2xl outline-none",
+          "glass fixed left-1/2 top-1/2 z-[81] max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-3xl !bg-glass-strong p-6 shadow-2xl outline-none",
           className,
         )}
       >

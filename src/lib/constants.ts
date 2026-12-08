@@ -54,3 +54,16 @@ export const LIMITS = {
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export const CLOUDINARY_FOLDER = "Tech-Legends";
+
+export const REPORT_REASONS = [
+  { id: "spam", label: "Spam or advertising" },
+  { id: "harassment", label: "Harassment or hate" },
+  { id: "misinformation", label: "False information" },
+  { id: "off-topic", label: "Off-topic" },
+  { id: "other", label: "Something else" },
+] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number]["id"];
+
+/** Open reports at which a comment is hidden until an admin reviews it. */
+export const AUTO_HIDE_REPORTS = 3;

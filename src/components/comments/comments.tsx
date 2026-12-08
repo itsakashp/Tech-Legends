@@ -1,15 +1,18 @@
 "use client";
 
-import { LoaderCircle, MessageCircle, Pencil, Trash } from "lucide-react";
+import { EyeOff, Flag, LoaderCircle, MessageCircle, Pencil, Trash } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { addComment, deleteComment, editComment } from "@/actions/comments";
+import { reportComment } from "@/actions/reports";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/field";
-import { LIMITS } from "@/lib/constants";
+import { LIMITS, REPORT_REASONS } from "@/lib/constants";
+import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
 import type { CommentData } from "@/lib/types";
 
@@ -38,6 +41,8 @@ export function Comments({
       editedAt: null,
       author: viewer ? { username: viewer } : null,
       canModify: false,
+      hidden: false,
+      reported: false,
     };
     setComments((c) => [temp, ...c]);
     setText("");
@@ -116,6 +121,7 @@ export function Comments({
             >
               <CommentItem
                 comment={c}
+                signedIn={Boolean(viewer)}
                 onChange={(patch) => setComments((all) => all.map((x) => (x.id === c.id ? { ...x, ...patch } : x)))}
                 onRemove={() => setComments((all) => all.filter((x) => x.id !== c.id))}
               />
@@ -134,10 +140,12 @@ export function Comments({
 
 function CommentItem({
   comment,
+  signedIn,
   onChange,
   onRemove,
 }: {
   comment: CommentData;
+  signedIn: boolean;
   onChange: (patch: Partial<CommentData>) => void;
   onRemove: () => void;
 }) {
@@ -190,7 +198,15 @@ function CommentItem({
             </button>
           </div>
         )}
+        {!comment.canModify && signedIn && !comment.id.startsWith("temp-") && !comment.hidden && (
+          <ReportButton comment={comment} onReported={() => onChange({ reported: true })} />
+        )}
       </header>
+      {comment.hidden && comment.canModify && (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-3 py-1 text-xs text-danger">
+          <EyeOff className="size-3.5" /> Hidden from readers while moderators review reports
+        </p>
+      )}
       {editing ? (
         <form
           className="mt-3 space-y-2"
@@ -216,8 +232,102 @@ function CommentItem({
           </div>
         </form>
       ) : (
-        <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed text-fg/90">{comment.text}</p>
+        <p
+          className={cn(
+            "mt-3 whitespace-pre-wrap break-words leading-relaxed",
+            comment.hidden && !comment.canModify ? "italic text-muted" : "text-fg/90",
+          )}
+        >
+          {comment.hidden && !comment.canModify ? "This comment is hidden while moderators review it." : comment.text}
+        </p>
       )}
     </article>
+  );
+}
+
+function ReportButton({ comment, onReported }: { comment: CommentData; onReported: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<string>("");
+  const [note, setNote] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  if (comment.reported) {
+    return (
+      <span className="inline-flex h-9 items-center gap-1.5 rounded-full px-2 text-xs text-muted" title="You reported this comment">
+        <Flag className="size-3.5 fill-current" /> Reported
+      </span>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="grid size-9 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg"
+          aria-label="Report comment"
+          title="Report comment"
+        >
+          <Flag className="size-4" />
+        </button>
+      </DialogTrigger>
+      <DialogContent title="Report this comment" description="Moderators will review it. Comments with several reports are hidden until reviewed.">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            startTransition(async () => {
+              const res = await reportComment(comment.id, reason, note);
+              if (res.ok) {
+                toast.success(res.message ?? "Reported");
+                onReported();
+                setOpen(false);
+              } else {
+                toast.error(res.error);
+              }
+            });
+          }}
+        >
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Why are you reporting it?</legend>
+            {REPORT_REASONS.map((r) => (
+              <label
+                key={r.id}
+                className={cn(
+                  "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm transition",
+                  reason === r.id ? "border-violet bg-surface-2" : "border-line hover:border-violet/50",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="reason"
+                  value={r.id}
+                  checked={reason === r.id}
+                  onChange={() => setReason(r.id)}
+                  className="accent-[var(--violet)]"
+                />
+                {r.label}
+              </label>
+            ))}
+          </fieldset>
+          <label className="block space-y-2">
+            <span className="text-sm font-medium">
+              Details <span className="font-normal text-muted">(optional)</span>
+            </span>
+            <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} rows={2} className="min-h-20" />
+          </label>
+          <div className="flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button type="button" variant="ghost">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={!reason || pending}>
+              {pending && <LoaderCircle className="animate-spin" />} Send report
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

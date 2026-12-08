@@ -7,9 +7,17 @@ import { excerpt } from "@/lib/format";
 import { buildSnippet, escapeRegex, FIELD_WEIGHTS, matchedInHeadline, searchTerms, type SearchField } from "@/lib/search";
 import type { CurrentUser } from "@/lib/auth/session";
 import { canModify } from "@/lib/auth/guards";
-import type { LegendCardData, LegendDetailData, SearchEntry, Stats, TimelineEntry } from "@/lib/types";
+import type {
+  LegendCardData,
+  LegendDetailData,
+  ReportQueueItem,
+  SearchEntry,
+  Stats,
+  TimelineEntry,
+} from "@/lib/types";
 import { Comment } from "@/models/Comment";
 import { Legend } from "@/models/Legend";
+import { Report } from "@/models/Report";
 import { User } from "@/models/User";
 
 /* Documents created by the v1 app may lack `born`, `slug` or `createdAt`; these expressions fall back to the legacy data. */
@@ -270,13 +278,24 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
   const doc = await Legend.findOne(filter).populate("author", "username").lean<DetailDoc>();
   if (!doc) return null;
 
-  const [comments, isFavorite] = await Promise.all([
+  const [comments, isFavorite, reportedIds] = await Promise.all([
     Comment.find({ _id: { $in: doc.comments ?? [] } })
       .sort({ _id: -1 })
       .populate("author", "username")
-      .lean<{ _id: Types.ObjectId; text: string; createdAt?: Date; editedAt?: Date; author?: { _id: Types.ObjectId; username: string } | null }[]>(),
+      .lean<
+        {
+          _id: Types.ObjectId;
+          text: string;
+          createdAt?: Date;
+          editedAt?: Date;
+          hidden?: boolean;
+          author?: { _id: Types.ObjectId; username: string } | null;
+        }[]
+      >(),
     viewer ? User.exists({ _id: viewer.id, favorites: doc._id }) : null,
+    viewer ? Report.find({ reporter: viewer.id, comment: { $in: doc.comments ?? [] } }).distinct("comment") : [],
   ]);
+  const reported = new Set(reportedIds.map(String));
 
   const born = doc.born ?? (doc.DOB && !Number.isNaN(Date.parse(doc.DOB)) ? new Date(doc.DOB) : null);
   return {
@@ -302,14 +321,21 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
     updatedAt: iso(doc.updatedAt),
     canModify: canModify(viewer, doc.author?._id),
     isFavorite: Boolean(isFavorite),
-    comments: comments.map((c) => ({
-      id: String(c._id),
-      text: c.text,
-      createdAt: (c.createdAt ?? c._id.getTimestamp()).toISOString(),
-      editedAt: iso(c.editedAt),
-      author: c.author ? { username: c.author.username } : null,
-      canModify: canModify(viewer, c.author?._id),
-    })),
+    comments: comments.map((c) => {
+      const mayModify = canModify(viewer, c.author?._id);
+      const hidden = Boolean(c.hidden);
+      return {
+        id: String(c._id),
+        // Hidden comments are withheld from everyone except their author and admins.
+        text: hidden && !mayModify ? "" : c.text,
+        createdAt: (c.createdAt ?? c._id.getTimestamp()).toISOString(),
+        editedAt: iso(c.editedAt),
+        author: c.author ? { username: c.author.username } : null,
+        canModify: mayModify,
+        hidden,
+        reported: reported.has(String(c._id)),
+      };
+    }),
   };
 }
 
@@ -388,4 +414,62 @@ export async function getLegendForEdit(param: string) {
       })),
     },
   };
+}
+
+/** Open reports grouped by comment, most recently reported first. */
+export async function getReportQueue(): Promise<ReportQueueItem[]> {
+  await dbConnect();
+  const reports = await Report.find({ status: "open" })
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .populate("reporter", "username")
+    .lean<
+      {
+        comment: Types.ObjectId;
+        reason: string;
+        note?: string;
+        createdAt: Date;
+        reporter?: { username: string } | null;
+      }[]
+    >();
+  if (reports.length === 0) return [];
+
+  const ids = [...new Set(reports.map((r) => String(r.comment)))];
+  const comments = await Comment.find({ _id: { $in: ids } })
+    .populate("author", "username")
+    .populate("legend", "name slug")
+    .lean<
+      {
+        _id: Types.ObjectId;
+        text: string;
+        hidden?: boolean;
+        createdAt?: Date;
+        author?: { username: string } | null;
+        legend?: { _id: Types.ObjectId; name: string; slug?: string } | null;
+      }[]
+    >();
+  const byId = new Map(comments.map((c) => [String(c._id), c]));
+
+  return ids.flatMap((id) => {
+    const c = byId.get(id);
+    if (!c) return [];
+    return [
+      {
+        commentId: id,
+        text: c.text,
+        hidden: Boolean(c.hidden),
+        commentedAt: (c.createdAt ?? c._id.getTimestamp()).toISOString(),
+        author: c.author ? { username: c.author.username } : null,
+        legend: c.legend ? { name: c.legend.name, slug: c.legend.slug || String(c.legend._id) } : null,
+        reports: reports
+          .filter((r) => String(r.comment) === id)
+          .map((r) => ({
+            reason: r.reason,
+            note: r.note || "",
+            reporter: r.reporter?.username ?? null,
+            createdAt: r.createdAt.toISOString(),
+          })),
+      },
+    ];
+  });
 }

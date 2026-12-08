@@ -25,6 +25,10 @@ export type CommentData = {
   editedAt: string | null;
   author: { username: string } | null;
   canModify: boolean;
+  /** Hidden pending moderation. Readers who can't moderate it get an empty `text`. */
+  hidden: boolean;
+  /** Whether the current viewer has already reported it. */
+  reported: boolean;
 };
 
 export type LegendDetailData = LegendCardData & {
@@ -50,3 +54,13 @@ export type Stats = { legends: number; comments: number; contributors: number; f
 export type ActionResult<T = undefined> =
   | { ok: true; data?: T; message?: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string[]> };
+
+export type ReportQueueItem = {
+  commentId: string;
+  text: string;
+  hidden: boolean;
+  commentedAt: string;
+  author: { username: string } | null;
+  legend: { name: string; slug: string } | null;
+  reports: { reason: string; note: string; reporter: string | null; createdAt: string }[];
+};

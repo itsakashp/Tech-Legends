@@ -6,6 +6,8 @@ const CommentSchema = new Schema(
     author: { type: Schema.Types.ObjectId, ref: "User" },
     legend: { type: Schema.Types.ObjectId, ref: "Legend" },
     editedAt: { type: Date },
+    /** Hidden after enough reports, until an admin reviews it. */
+    hidden: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

@@ -12,6 +12,7 @@ import type { ActionResult } from "@/lib/types";
 import { fieldErrors, legendSchema } from "@/lib/validation";
 import { Comment } from "@/models/Comment";
 import { Legend } from "@/models/Legend";
+import { Report } from "@/models/Report";
 import { User } from "@/models/User";
 
 export type LegendFormState = ActionResult;
@@ -127,6 +128,7 @@ export async function deleteLegend(id: string): Promise<ActionResult> {
 
   await Promise.all([
     Comment.deleteMany({ _id: { $in: legend.comments } }),
+    Report.deleteMany({ comment: { $in: legend.comments } }),
     User.updateMany({ favorites: legend._id }, { $pull: { favorites: legend._id } }),
   ]);
   await legend.deleteOne();
