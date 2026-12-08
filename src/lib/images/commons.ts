@@ -1,9 +1,9 @@
 /**
  * Wikimedia Commons portraits: resolve a file name, download a web-sized rendition and build an
  * attribution line. Only Commons hosts are contacted, so user input can never point the server at
- * arbitrary URLs. Used by the admin bulk import and scripts/curate.ts.
+ * arbitrary URLs. Used by the admin bulk import, the Wikidata auto-fill and scripts/curate.ts.
  */
-const UA = "TechLegends/2.0 (https://techlegends.onrender.com)";
+export const WIKIMEDIA_UA = "TechLegends/2.0 (https://techlegends.onrender.com)";
 const API = "https://commons.wikimedia.org/w/api.php";
 
 export type CommonsPortrait = {
@@ -51,11 +51,12 @@ export function creditFromMetadata(artistHtml: string | undefined, licence: stri
   return `${artist} · ${strip(licence) || "see source"}`;
 }
 
-async function fetchWithRetry(url: string, attempts = 3, timeoutMs = 20000): Promise<Response> {
+/** GET a Wikimedia URL, retrying timeouts, 429s and server errors. */
+export async function fetchWithRetry(url: string, attempts = 3, timeoutMs = 20000): Promise<Response> {
   let lastError: unknown;
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(timeoutMs) });
+      const res = await fetch(url, { headers: { "User-Agent": WIKIMEDIA_UA }, signal: AbortSignal.timeout(timeoutMs) });
       if (res.ok) return res;
       if (res.status !== 429 && res.status < 500) throw new Error(`HTTP ${res.status}`);
       lastError = new Error(`HTTP ${res.status}`);

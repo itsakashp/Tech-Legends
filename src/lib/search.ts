@@ -15,7 +15,7 @@ export function searchTerms(q: string): string[] {
 export const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Relative importance of a match in each field, used to rank results. */
-export const FIELD_WEIGHTS = { name: 12, knownFor: 6, fields: 4, POB: 2, quote: 2, about: 1 } as const;
+export const FIELD_WEIGHTS = { name: 12, knownFor: 6, fields: 4, awards: 3, POB: 2, quote: 2, about: 1 } as const;
 export type SearchField = keyof typeof FIELD_WEIGHTS;
 
 export type Snippet = { before: string; match: string; after: string };

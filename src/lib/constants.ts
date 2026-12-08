@@ -47,6 +47,7 @@ export const LIMITS = {
   commentChars: 1000,
   aboutChars: 6000,
   knownForChars: 90,
+  awards: 8,
   quoteChars: 240,
   pageSize: 12,
 } as const;

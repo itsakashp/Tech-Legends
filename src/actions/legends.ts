@@ -6,7 +6,7 @@ import { canModify } from "@/lib/auth/guards";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbConnect, isObjectId } from "@/lib/db";
 import { deleteStoredImages } from "@/lib/images/storage";
-import { verifyUpload } from "@/lib/images/token";
+import { verifyCredit, verifyUpload } from "@/lib/images/token";
 import { uniqueSlug } from "@/lib/slug";
 import type { ActionResult } from "@/lib/types";
 import { fieldErrors, legendSchema } from "@/lib/validation";
@@ -35,6 +35,11 @@ function readForm(formData: FormData) {
     quote: String(formData.get("quote") ?? ""),
     quoteSource: String(formData.get("quoteSource") ?? ""),
     sourceUrl: String(formData.get("sourceUrl") ?? ""),
+    awards: String(formData.get("awards") ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
+    wikidataId: String(formData.get("wikidataId") ?? ""),
     images,
   };
 }
@@ -88,9 +93,12 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     quote: input.quote,
     quoteSource: input.quoteSource,
     sourceUrl: input.sourceUrl,
-    // Admins edit photo credits in the form; for everyone else existing credits are kept as they are.
-    images: input.images.map(({ url, filename, credit, creditUrl }) =>
-      user.role === "admin"
+    awards: input.awards.length ? input.awards : undefined,
+    wikidataId: input.wikidataId,
+    // Admins edit photo credits in the form. Everyone else keeps existing credits, plus credits the
+    // server wrote for photos imported from Wikimedia Commons.
+    images: input.images.map(({ url, filename, credit, creditUrl, creditToken }) =>
+      user.role === "admin" || (credit && verifyCredit(user.id, filename, credit, creditUrl ?? "", creditToken))
         ? { url, filename, ...(credit ? { credit } : {}), ...(creditUrl ? { creditUrl } : {}) }
         : { url, filename, ...credits.get(filename) },
     ),
@@ -101,9 +109,10 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     const removed = existing.images.map((i) => i.filename).filter((f) => !input.images.some((img) => img.filename === f));
     existing.set(fields);
     if (!input.died) existing.set("died", undefined);
-    for (const key of ["knownFor", "quote", "quoteSource", "sourceUrl"] as const) {
+    for (const key of ["knownFor", "quote", "quoteSource", "sourceUrl", "wikidataId"] as const) {
       if (!input[key]) existing.set(key, undefined);
     }
+    if (!input.awards.length) existing.set("awards", undefined);
     if (!existing.slug) existing.slug = await uniqueSlug(input.name, async (s) => Boolean(await Legend.exists({ slug: s })));
     await existing.save();
     await deleteStoredImages(removed);

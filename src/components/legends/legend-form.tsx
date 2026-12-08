@@ -11,6 +11,7 @@ import { excerpt } from "@/lib/format";
 import type { LegendImage } from "@/lib/types";
 import { LegendCard } from "./legend-card";
 import { Uploader, type UploadItem } from "./uploader";
+import { WikidataFill } from "./wikidata-fill";
 
 export type LegendFormValues = {
   name: string;
@@ -23,6 +24,9 @@ export type LegendFormValues = {
   quote: string;
   quoteSource: string;
   sourceUrl: string;
+  /** One award per line. */
+  awards: string;
+  wikidataId: string;
   images: LegendImage[];
 };
 
@@ -37,6 +41,8 @@ export const EMPTY_LEGEND: LegendFormValues = {
   quote: "",
   quoteSource: "",
   sourceUrl: "",
+  awards: "",
+  wikidataId: "",
   images: [],
 };
 
@@ -64,7 +70,7 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
   const errors = state.ok ? undefined : state.fieldErrors;
   const uploading = images.some((i) => i.progress !== undefined);
   const set = <K extends keyof LegendFormValues>(key: K) => (value: LegendFormValues[K]) => setV((prev) => ({ ...prev, [key]: value }));
-  const bind = (key: Exclude<keyof LegendFormValues, "fields" | "images">) => ({
+  const bind = (key: Exclude<keyof LegendFormValues, "fields" | "images" | "wikidataId">) => ({
     id: key,
     name: key,
     value: v[key],
@@ -98,15 +104,17 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
         type="hidden"
         name="images"
         value={JSON.stringify(
-          finished.map(({ url, filename, token, credit, creditUrl }) => ({
+          finished.map(({ url, filename, token, credit, creditUrl, creditToken }) => ({
             url,
             filename,
             ...(token ? { token } : {}),
             ...(credit ? { credit } : {}),
             ...(creditUrl ? { creditUrl } : {}),
+            ...(creditToken ? { creditToken } : {}),
           })),
         )}
       />
+      <input type="hidden" name="wikidataId" value={v.wikidataId} />
       {v.fields.map((f) => (
         <input key={f} type="hidden" name="fields" value={f} />
       ))}
@@ -117,6 +125,16 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
             {state.error}
           </p>
         )}
+
+        <WikidataFill
+          legendId={id}
+          values={v}
+          imageCount={images.length}
+          onApply={(patch, image) => {
+            setV((prev) => ({ ...prev, ...patch }));
+            if (image) setImages((prev) => [...prev, image].slice(0, LIMITS.imagesPerLegend));
+          }}
+        />
 
         <Section title="Who are they?" description="The essentials that appear on every card.">
           <Field label="Full name" htmlFor="name" error={errors?.name}>
@@ -166,6 +184,15 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
           </div>
           <Field label="Place of birth" htmlFor="POB" error={errors?.POB}>
             <Input {...bind("POB")} placeholder="City, Country" maxLength={100} required />
+          </Field>
+          <Field
+            label="Awards and honours"
+            htmlFor="awards"
+            optional
+            error={errors?.awards}
+            hint={`One per line, best known first. Up to ${LIMITS.awards}.`}
+          >
+            <Textarea {...bind("awards")} rows={3} className="min-h-24" placeholder={"Turing Award\nFellow of the Royal Society"} />
           </Field>
         </Section>
 

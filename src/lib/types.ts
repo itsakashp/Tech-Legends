@@ -36,6 +36,8 @@ export type LegendDetailData = LegendCardData & {
   quote: string;
   quoteSource: string;
   sourceUrl: string;
+  wikidataId: string;
+  awards: string[];
   images: LegendImage[];
   author: { username: string } | null;
   createdAt: string;
