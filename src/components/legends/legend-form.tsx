@@ -55,11 +55,11 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-export function LegendForm({ id, defaults }: { id?: string; defaults: LegendFormValues }) {
+export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; defaults: LegendFormValues; isAdmin?: boolean }) {
   const [state, action, pending] = useActionState(saveLegend, initial);
   const [v, setV] = useState(defaults);
   const [images, setImages] = useState<UploadItem[]>(() =>
-    defaults.images.map((img) => ({ key: img.filename, url: img.url, filename: img.filename })),
+    defaults.images.map((img) => ({ key: img.filename, url: img.url, filename: img.filename, credit: img.credit, creditUrl: img.creditUrl })),
   );
   const errors = state.ok ? undefined : state.fieldErrors;
   const uploading = images.some((i) => i.progress !== undefined);
@@ -97,7 +97,15 @@ export function LegendForm({ id, defaults }: { id?: string; defaults: LegendForm
       <input
         type="hidden"
         name="images"
-        value={JSON.stringify(finished.map(({ url, filename, token }) => ({ url, filename, ...(token ? { token } : {}) })))}
+        value={JSON.stringify(
+          finished.map(({ url, filename, token, credit, creditUrl }) => ({
+            url,
+            filename,
+            ...(token ? { token } : {}),
+            ...(credit ? { credit } : {}),
+            ...(creditUrl ? { creditUrl } : {}),
+          })),
+        )}
       />
       {v.fields.map((f) => (
         <input key={f} type="hidden" name="fields" value={f} />
@@ -179,7 +187,7 @@ export function LegendForm({ id, defaults }: { id?: string; defaults: LegendForm
         </Section>
 
         <Section title="Portraits" description="The first image is the cover. Faces are auto-centred when cropped.">
-          <Uploader items={images} onChange={setImages} />
+          <Uploader items={images} onChange={setImages} canEditCredits={isAdmin} />
           {errors?.images && <p className="text-sm text-danger">{errors.images[0]}</p>}
         </Section>
 

@@ -15,6 +15,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
 import mongoose, { Types } from "mongoose";
+import { fetchCommonsPortrait } from "../src/lib/images/commons";
 import { Legend } from "../src/models/Legend";
 import { User } from "../src/models/User";
 import { CURATED, CURATION_AUTHOR, CURATION_VERSION, type CuratedLegend } from "./data/curation";
@@ -23,7 +24,6 @@ const args = new Set(process.argv.slice(2));
 const apply = args.has("--apply");
 const force = args.has("--force");
 const url = process.env.MONGO_URL;
-const UA = "TechLegendsCuration/1.0 (https://techlegends.onrender.com)";
 
 const cloudinaryReady = Boolean(
   process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET,
@@ -60,26 +60,9 @@ function isLocalDatabase(mongoUrl: string) {
   return ["localhost", "127.0.0.1", "mongo"].includes(host);
 }
 
-/** Resolves a Commons file to a ~1600px rendition and downloads it. */
-async function downloadCommons(file: string): Promise<{ bytes: Buffer; ext: "jpg" | "png" }> {
-  const api =
-    "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=1600&titles=" +
-    encodeURIComponent(`File:${file}`);
-  const info = (await (await fetch(api, { headers: { "User-Agent": UA } })).json()) as {
-    query: { pages: Record<string, { imageinfo?: { thumburl?: string; url: string }[] }> };
-  };
-  const ii = Object.values(info.query.pages)[0]?.imageinfo?.[0];
-  if (!ii) throw new Error(`Commons file not found: ${file}`);
-  const res = await fetch(ii.thumburl ?? ii.url, { headers: { "User-Agent": UA } });
-  if (!res.ok) throw new Error(`Download failed (${res.status}) for ${file}`);
-  const type = res.headers.get("content-type") ?? "";
-  if (!/^image\/(jpeg|png)/.test(type)) throw new Error(`Unexpected content type ${type} for ${file}`);
-  return { bytes: Buffer.from(await res.arrayBuffer()), ext: type.includes("png") ? "png" : "jpg" };
-}
-
 async function storePortrait(entry: CuratedLegend, localDb: boolean): Promise<StoredImage> {
   const portrait = entry.portrait!;
-  const { bytes, ext } = await downloadCommons(portrait.file);
+  const { bytes, ext } = await fetchCommonsPortrait(portrait.file); // 20s timeout, 3 attempts
   const credit = { credit: portrait.credit, creditUrl: commonsPage(portrait.file) };
   if (cloudinaryReady) {
     const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
@@ -88,7 +71,7 @@ async function storePortrait(entry: CuratedLegend, localDb: boolean): Promise<St
           { public_id: `Tech-Legends/commons/${entry.slug}`, overwrite: true, resource_type: "image" },
           (err, res) => (err || !res ? reject(err ?? new Error("Upload failed")) : resolve(res)),
         )
-        .end(bytes);
+        .end(Buffer.from(bytes));
     });
     return { url: result.secure_url, filename: result.public_id, ...credit };
   }

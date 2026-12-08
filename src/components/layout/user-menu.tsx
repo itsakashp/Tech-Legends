@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { FileUp, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { useTransition } from "react";
@@ -43,6 +43,13 @@ export function UserMenu({ user }: { user: CurrentUser }) {
               <Settings /> Settings
             </Link>
           </DropdownMenu.Item>
+          {user.role === "admin" && (
+            <DropdownMenu.Item asChild className={item}>
+              <Link href="/admin/import">
+                <FileUp /> Import legends
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Separator className="my-1 h-px bg-line" />
           <DropdownMenu.Item
             className={item}

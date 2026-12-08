@@ -21,6 +21,12 @@ export const imageRefSchema = z.object({
   url: z.string().min(1).max(500),
   filename: z.string().min(1).max(200),
   token: z.string().max(200).optional(),
+  /** Photo credit, e.g. "Jane Doe · CC BY 4.0". Only admins can set it. */
+  credit: optionalText(120),
+  creditUrl: z
+    .union([z.url({ protocol: /^https$/, message: "Use a full https:// link" }), z.literal("")])
+    .optional()
+    .transform((v) => v || undefined),
 });
 
 export const legendSchema = z
