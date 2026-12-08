@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FIELDS, LIMITS } from "@/lib/constants";
+import { FIELDS, LIMITS, REPORT_REASONS, type ReportReason } from "@/lib/constants";
 import { passwordScore } from "@/lib/auth/password-score";
 
 const isoDate = z
@@ -106,3 +106,8 @@ export function fieldErrors(error: z.ZodError): Record<string, string[]> {
   }
   return out;
 }
+
+export const reportSchema = z.object({
+  reason: z.enum(REPORT_REASONS.map((r) => r.id) as [ReportReason, ...ReportReason[]], { message: "Choose a reason" }),
+  note: z.string().trim().max(300, "Keep it under 300 characters").default(""),
+});
