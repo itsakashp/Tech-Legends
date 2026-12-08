@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, Clock, Compass, Moon, Plus, Search, Sun, UserRound } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Moon, Plus, Search, Sun, UserRound } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -18,6 +18,7 @@ const itemClass =
 export function CommandPalette({ username }: { username: string | null }) {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const [query, setQuery] = useState("");
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -67,6 +68,8 @@ export function CommandPalette({ username }: { username: string | null }) {
       <div className="flex items-center gap-3 border-b border-line px-4">
         <Search className="size-5 text-muted" />
         <Command.Input
+          value={query}
+          onValueChange={setQuery}
           autoFocus
           placeholder="Search legends, fields, pages…"
           className="h-14 w-full bg-transparent text-base text-fg outline-none placeholder:text-muted"
@@ -74,7 +77,21 @@ export function CommandPalette({ username }: { username: string | null }) {
         <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted sm:block">esc</kbd>
       </div>
       <Command.List data-lenis-prevent className="max-h-[min(60vh,440px)] overflow-y-auto overscroll-contain p-2">
-        <Command.Empty className="px-3 py-10 text-center text-sm text-muted">No legend matches that. Yet.</Command.Empty>
+        <Command.Empty className="px-3 py-10 text-center text-sm text-muted">No names match. Try searching biographies.</Command.Empty>
+        {query.trim().length >= 2 && (
+          <Command.Item
+            forceMount
+            value={`search biographies ${query}`}
+            onSelect={() => go(`/legends?q=${encodeURIComponent(query.trim())}`)}
+            className={itemClass}
+          >
+            <BookOpen className="size-4 text-muted" />
+            <span className="min-w-0 flex-1 truncate">
+              Search biographies for <span className="font-medium">“{query.trim()}”</span>
+            </span>
+            <ArrowUpRight className="size-4 text-muted" />
+          </Command.Item>
+        )}
         {entries === null && <div className="px-3 py-6 text-center text-sm text-muted">Loading legends…</div>}
         {entries && entries.length > 0 && (
           <Command.Group heading="Legends" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted">

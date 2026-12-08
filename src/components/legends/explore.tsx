@@ -59,7 +59,7 @@ export function ExploreControls({ params, total }: { params: ExploreParams; tota
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name, place or achievement…"
+            placeholder="Search names, achievements and biographies…"
             className="h-full w-full bg-transparent text-[15px] text-fg outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
           />
           {pending ? (
@@ -77,10 +77,10 @@ export function ExploreControls({ params, total }: { params: ExploreParams; tota
             <span className="sr-only">Sort by</span>
             <select
               value={params.sort}
-              onChange={(e) => update({ sort: e.target.value === "timeline" ? null : e.target.value })}
+              onChange={(e) => update({ sort: e.target.value === (params.q ? "relevance" : "timeline") ? null : e.target.value })}
               className="h-full w-full cursor-pointer appearance-none bg-transparent pr-6 text-sm text-fg outline-none [&>option]:bg-surface"
             >
-              {SORTS.map((s) => (
+              {SORTS.filter((s) => s.id !== "relevance" || params.q).map((s) => (
                 <option key={s.id} value={s.id}>
                   Sort: {s.label}
                 </option>

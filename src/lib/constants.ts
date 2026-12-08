@@ -31,6 +31,7 @@ export function eraForYear(year: number | null | undefined) {
 }
 
 export const SORTS = [
+  { id: "relevance", label: "Best match" },
   { id: "timeline", label: "Birth year" },
   { id: "name", label: "Name A–Z" },
   { id: "newest", label: "Newest" },

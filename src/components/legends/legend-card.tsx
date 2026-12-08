@@ -16,6 +16,17 @@ export function PortraitFallback({ name, className }: { name: string; className?
   );
 }
 
+/** Bio excerpt around a search match, with the matched words highlighted. */
+export function SearchSnippet({ snippet, className }: { snippet: NonNullable<LegendCardData["snippet"]>; className?: string }) {
+  return (
+    <p className={cn("text-sm leading-relaxed text-muted", className)}>
+      {snippet.before}
+      <mark className="rounded bg-lime/25 px-0.5 text-fg">{snippet.match}</mark>
+      {snippet.after}
+    </p>
+  );
+}
+
 export function LegendCard({ legend, priority, className }: { legend: LegendCardData; priority?: boolean; className?: string }) {
   return (
     <Link href={`/legends/${legend.slug}`} className={cn("group block rounded-[28px]", className)}>
@@ -52,6 +63,7 @@ export function LegendCard({ legend, priority, className }: { legend: LegendCard
               {legend.knownFor && <p className="mt-1.5 line-clamp-2 text-sm text-white/75">{legend.knownFor}</p>}
             </div>
           </div>
+          {legend.snippet && <SearchSnippet snippet={legend.snippet} className="line-clamp-3 px-5 pt-4" />}
           <div className="flex items-center gap-3 px-5 py-3.5 text-xs text-muted">
             {legend.POB && (
               <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -93,7 +105,11 @@ export function LegendRow({ legend }: { legend: LegendCardData }) {
           <h3 className="truncate font-display text-lg font-semibold">{legend.name}</h3>
           <span className="shrink-0 font-mono text-xs text-muted">{lifespanLabel(legend.born, legend.died)}</span>
         </div>
-        <p className="mt-1 line-clamp-2 text-sm text-muted">{legend.knownFor || legend.excerpt}</p>
+        {legend.snippet ? (
+          <SearchSnippet snippet={legend.snippet} className="mt-1 line-clamp-2" />
+        ) : (
+          <p className="mt-1 line-clamp-2 text-sm text-muted">{legend.knownFor || legend.excerpt}</p>
+        )}
       </div>
       <div className="hidden shrink-0 items-center gap-4 text-xs text-muted sm:flex">
         <span className="inline-flex items-center gap-1.5">
