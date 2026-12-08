@@ -1,3 +1,4 @@
+import { BornTodaySection } from "@/components/birthdays/birthdays";
 import { Hero } from "@/components/home/hero";
 import {
   ContributeCta,
@@ -8,6 +9,7 @@ import {
   StatsBand,
   TimelineTeaser,
 } from "@/components/home/sections";
+import { monthDayOf } from "@/lib/birthdays";
 import { FIELDS } from "@/lib/constants";
 import { getFeatured, getLegendDetail, getLegendOfTheDay, getStats, getTimeline } from "@/lib/queries";
 
@@ -24,6 +26,7 @@ export default async function HomePage() {
       <Hero nodes={nodes} count={stats.legends} />
       <div className="space-y-28 sm:space-y-36">
         <StatsBand stats={stats} />
+        <BornTodaySection legends={timeline} serverToday={monthDayOf(new Date())} />
         {dailyDetail && <LegendOfTheDay legend={dailyDetail} />}
         {featured.length > 0 && <FeaturedGrid legends={featured} />}
         {timeline.length > 0 && <NameMarquee legends={timeline} />}

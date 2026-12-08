@@ -63,10 +63,10 @@ export function FavoriteButton({
   );
 }
 
-export function ShareButton({ title, text }: { title: string; text: string }) {
+export function ShareButton({ title, text, url: shareUrl }: { title: string; text: string; url?: string }) {
   const [copied, setCopied] = useState(false);
   async function onClick() {
-    const url = window.location.href.split("?")[0]!;
+    const url = shareUrl ?? window.location.href.split("?")[0]!;
     if (navigator.share) {
       try {
         await navigator.share({ title, text, url });
