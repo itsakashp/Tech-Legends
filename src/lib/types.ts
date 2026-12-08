@@ -14,6 +14,8 @@ export type LegendCardData = {
   favoriteCount: number;
   commentCount: number;
   featured: boolean;
+  /** Excerpt around a search match in the biography (search results only). */
+  snippet?: { before: string; match: string; after: string } | null;
 };
 
 export type CommentData = {

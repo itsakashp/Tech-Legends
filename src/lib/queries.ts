@@ -4,6 +4,7 @@ import { cache } from "react";
 import { ERAS, LIMITS, type SortId } from "@/lib/constants";
 import { dbConnect, isObjectId } from "@/lib/db";
 import { excerpt } from "@/lib/format";
+import { buildSnippet, escapeRegex, FIELD_WEIGHTS, matchedInHeadline, searchTerms, type SearchField } from "@/lib/search";
 import type { CurrentUser } from "@/lib/auth/session";
 import { canModify } from "@/lib/auth/guards";
 import type { LegendCardData, LegendDetailData, SearchEntry, Stats, TimelineEntry } from "@/lib/types";
@@ -73,9 +74,8 @@ function toCard(row: CardRow): LegendCardData {
   };
 }
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 const SORT_STAGES: Record<SortId, Record<string, 1 | -1>> = {
+  relevance: { score: -1, bornEff: 1, _id: 1 },
   timeline: { bornEff: 1, _id: 1 },
   name: { name: 1, _id: 1 },
   newest: { createdEff: -1, _id: -1 },
@@ -85,12 +85,31 @@ const SORT_STAGES: Record<SortId, Record<string, 1 | -1>> = {
 
 export type ListParams = { q?: string; field?: string; era?: string; sort?: SortId; page?: number };
 
+/** Score expression: for each term, the weight of every field it appears in. */
+function relevanceScore(terms: string[]) {
+  const parts = terms.flatMap((term) =>
+    (Object.keys(FIELD_WEIGHTS) as SearchField[]).map((f) => {
+      const regex = escapeRegex(term);
+      const hit =
+        f === "fields"
+          ? { $anyElementTrue: [{ $map: { input: { $ifNull: ["$fields", []] }, as: "x", in: { $regexMatch: { input: "$$x", regex, options: "i" } } } }] }
+          : { $regexMatch: { input: { $ifNull: [`$${f}`, ""] }, regex, options: "i" } };
+      return { $cond: [hit, FIELD_WEIGHTS[f], 0] };
+    }),
+  );
+  return { $add: parts };
+}
+
 export async function listLegends({ q, field, era, sort = "timeline", page = 1 }: ListParams) {
   await dbConnect();
   const match: Record<string, unknown> = {};
-  if (q) {
-    const rx = new RegExp(escapeRegex(q.slice(0, 80)), "i");
-    match.$or = [{ name: rx }, { knownFor: rx }, { POB: rx }, { fields: rx }];
+  // Every term must appear somewhere: name, achievements, fields, birthplace, quote or biography.
+  const terms = q ? searchTerms(q.slice(0, 80)) : [];
+  if (terms.length) {
+    match.$and = terms.map((term) => {
+      const rx = new RegExp(escapeRegex(term), "i");
+      return { $or: (Object.keys(FIELD_WEIGHTS) as SearchField[]).map((f) => ({ [f]: rx })) };
+    });
   }
   if (field) match.fields = field;
   const eraDef = ERAS.find((e) => e.id === era);
@@ -102,16 +121,18 @@ export async function listLegends({ q, field, era, sort = "timeline", page = 1 }
   }
   const pageSize = LIMITS.pageSize;
   const safePage = Math.max(1, Math.min(page, 500));
-  const [result] = await Legend.aggregate<{ items: CardRow[]; total: { n: number }[] }>([
+  const effectiveSort: SortId = sort === "relevance" && !terms.length ? "timeline" : sort;
+  const [result] = await Legend.aggregate<{ items: (CardRow & { about?: string })[]; total: { n: number }[] }>([
     derivedFields,
     { $match: match },
+    ...(terms.length ? [{ $addFields: { score: relevanceScore(terms) } }] : []),
     {
       $facet: {
         items: [
-          { $sort: SORT_STAGES[sort] ?? SORT_STAGES.timeline },
+          { $sort: SORT_STAGES[effectiveSort] ?? SORT_STAGES.timeline },
           { $skip: (safePage - 1) * pageSize },
           { $limit: pageSize },
-          { $project: cardProjection },
+          { $project: { ...cardProjection, ...(terms.length ? { about: 1 } : {}) } },
         ],
         total: [{ $count: "n" }],
       },
@@ -119,7 +140,12 @@ export async function listLegends({ q, field, era, sort = "timeline", page = 1 }
   ]).collation({ locale: "en", strength: 2 });
   const total = result?.total[0]?.n ?? 0;
   return {
-    items: (result?.items ?? []).map(toCard),
+    items: (result?.items ?? []).map((row) => {
+      const card = toCard(row);
+      // Show where in the biography the match is when the headline doesn't already explain it.
+      if (terms.length && !matchedInHeadline(terms, card.name, card.knownFor)) card.snippet = buildSnippet(row.about ?? "", terms);
+      return card;
+    }),
     total,
     page: safePage,
     hasMore: safePage * pageSize < total,

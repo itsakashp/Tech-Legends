@@ -14,9 +14,11 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default async function ExplorePage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  const sort = (SORTS.some((s) => s.id === one(sp.sort)) ? one(sp.sort) : "timeline") as SortId;
+  const q = one(sp.q).slice(0, 80);
+  // Searches are ranked by relevance unless another order is chosen.
+  const sort = (SORTS.some((s) => s.id === one(sp.sort)) ? one(sp.sort) : q ? "relevance" : "timeline") as SortId;
   const params: ExploreParams = {
-    q: one(sp.q).slice(0, 80),
+    q,
     field: one(sp.field).slice(0, 60),
     era: one(sp.era).slice(0, 30),
     sort,
