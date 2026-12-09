@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
+import { NotificationBell } from "./notification-bell";
 import { UserMenu } from "./user-menu";
 import { openCommandPalette } from "./command-palette";
 
@@ -87,7 +88,10 @@ export function TopBar({ user }: { user: CurrentUser | null }) {
         </button>
         <ThemeToggle />
         {user ? (
-          <UserMenu user={user} />
+          <>
+            <NotificationBell />
+            <UserMenu user={user} />
+          </>
         ) : (
           <div className="flex items-center gap-1">
             <Link

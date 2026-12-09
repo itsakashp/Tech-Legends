@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, Hourglass, MapPin, Milestone, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, History, Hourglass, MapPin, Milestone, PencilLine, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -14,6 +14,7 @@ import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getLegendConnections } from "@/lib/connection-queries";
 import { milestonesFor } from "@/lib/milestones";
+import { getRevisionCounts } from "@/lib/revision-queries";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
@@ -49,10 +50,11 @@ export default async function LegendPage({ params }: Props) {
     notFound();
   }
   const milestones = milestonesFor(legend.slug);
-  const [{ prev, next }, related, connections] = await Promise.all([
+  const [{ prev, next }, related, connections, revisions] = await Promise.all([
     getNeighbors(legend.id),
     getRelated(legend, 4),
     getLegendConnections(legend.id, viewer),
+    getRevisionCounts(legend.id),
   ]);
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   const age = ageLabel(legend.born, legend.died);
@@ -281,6 +283,35 @@ export default async function LegendPage({ params }: Props) {
                 )}
                 <p className="text-xs text-muted">{timeAgo(legend.createdAt)}</p>
               </div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-5 text-sm">
+              <Link
+                href={`/legends/${legend.slug}/history`}
+                className="inline-flex items-center gap-1.5 text-muted transition hover:text-fg"
+              >
+                <History className="size-4" /> History
+                {revisions.applied > 0 && (
+                  <span className="font-mono text-xs">
+                    · {revisions.applied} {revisions.applied === 1 ? "change" : "changes"}
+                  </span>
+                )}
+              </Link>
+              {!legend.canModify && (
+                <Link
+                  href={viewer ? `/legends/${legend.slug}/suggest` : `/login?next=${encodeURIComponent(`/legends/${legend.slug}/suggest`)}`}
+                  className="inline-flex items-center gap-1.5 text-muted transition hover:text-fg"
+                >
+                  <PencilLine className="size-4" /> Suggest an edit
+                </Link>
+              )}
+              {legend.canModify && revisions.pending > 0 && (
+                <Link
+                  href={`/legends/${legend.slug}/history`}
+                  className="rounded-full bg-violet/15 px-3 py-1 text-xs font-medium text-violet transition hover:bg-violet/25"
+                >
+                  {revisions.pending} suggested {revisions.pending === 1 ? "edit" : "edits"} to review
+                </Link>
+              )}
             </div>
             {legend.canModify && (
               <div className="mt-5 border-t border-line pt-5">
