@@ -15,6 +15,7 @@
   --violet: #6b3fb0;
   --cyan: #0a7c90;
   --lime: #3f7d0e;
+  --amber: #9a5800;
   --primary: #1b1240;
   --primary-fg: #ffffff;
   --danger: #c0262d;
@@ -35,6 +36,7 @@
   --violet: #a77be6;
   --cyan: #2cc6e0;
   --lime: #b8f97a;
+  --amber: #ffb547;
   --primary: #b8f97a;
   --primary-fg: #07070c;
   --danger: #ff6b70;
@@ -55,6 +57,7 @@
   --color-violet: var(--violet);
   --color-cyan: var(--cyan);
   --color-lime: var(--lime);
+  --color-amber: var(--amber);
   --color-primary: var(--primary);
   --color-primary-fg: var(--primary-fg);
   --color-danger: var(--danger);

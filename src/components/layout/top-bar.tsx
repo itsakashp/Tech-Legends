@@ -16,6 +16,7 @@ import { openCommandPalette } from "./command-palette";
 const LINKS = [
   { href: "/legends", label: "Explore" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/connections", label: "Connections" },
   { href: "/legends/new", label: "Add a legend" },
 ];
 
