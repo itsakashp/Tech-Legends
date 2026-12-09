@@ -16,6 +16,17 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// Embeddable widgets under /embed/ may be framed by any site and only run their own inline script.
+const embedCsp = [
+  "default-src 'none'",
+  "script-src 'unsafe-inline'",
+  "style-src 'unsafe-inline'",
+  "img-src 'self' data: https://res.cloudinary.com",
+  "frame-ancestors *",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -35,7 +46,18 @@ const nextConfig: NextConfig = {
     loaderFile: "./src/lib/images/loader.ts",
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path((?!embed/).*)", headers: securityHeaders },
+      {
+        source: "/embed/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: embedCsp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
+        ],
+      },
+    ];
   },
 };
 
