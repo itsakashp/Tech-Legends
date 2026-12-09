@@ -18,7 +18,8 @@
     "seed": "tsx scripts/seed.ts",
     "migrate": "tsx scripts/migrate-v2.ts",
     "curate": "tsx scripts/curate.ts",
-    "connections": "tsx scripts/connections.ts"
+    "connections": "tsx scripts/connections.ts",
+    "collections": "tsx scripts/collections.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

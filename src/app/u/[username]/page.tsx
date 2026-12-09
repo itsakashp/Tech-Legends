@@ -1,12 +1,14 @@
-import { Settings } from "lucide-react";
+import { ArrowUpRight, Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CountUp, Reveal } from "@/components/motion/primitives";
+import { BadgeGrid } from "@/components/profile/badges";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getContributions } from "@/lib/contributor-queries";
 import { getProfile } from "@/lib/queries";
 
 type Props = { params: Promise<{ username: string }> };
@@ -20,6 +22,8 @@ export default async function ProfilePage({ params }: Props) {
   const username = decodeURIComponent((await params).username);
   const [profile, viewer] = await Promise.all([getProfile(username), getCurrentUser()]);
   if (!profile) notFound();
+  const contributions = await getContributions(profile.id);
+  const earned = contributions.badges.filter((b) => b.earned).length;
   const isSelf = viewer?.username === profile.username;
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(profile.joined));
 
@@ -50,11 +54,12 @@ export default async function ProfilePage({ params }: Props) {
               </Button>
             )}
           </div>
-          <dl className="relative mt-8 grid grid-cols-3 gap-3">
+          <dl className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { label: "Legends added", value: profile.legends.length },
-              { label: "Favourites", value: profile.favorites.length },
+              { label: "Edits that went live", value: contributions.stats.edits },
               { label: "Comments", value: profile.commentCount },
+              { label: contributions.rank ? `Points · #${contributions.rank} of ${contributions.of}` : "Points", value: contributions.score },
             ].map((s) => (
               <div key={s.label} className="rounded-3xl bg-surface-2/60 p-4 sm:p-5">
                 <dd className="font-display text-3xl font-bold text-gradient">
@@ -66,6 +71,18 @@ export default async function ProfilePage({ params }: Props) {
           </dl>
         </div>
       </Reveal>
+
+      <section className="mt-10" aria-labelledby="badges-heading">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <h2 id="badges-heading" className="font-display text-2xl font-semibold">
+            Badges <span className="font-mono text-base text-muted">{earned}/{contributions.badges.length}</span>
+          </h2>
+          <Link href="/contributors" className="inline-flex items-center gap-1 text-sm text-muted transition hover:text-fg">
+            Leaderboard <ArrowUpRight className="size-4" />
+          </Link>
+        </div>
+        <BadgeGrid badges={contributions.badges} />
+      </section>
 
       <div className="mt-10">
         <ProfileTabs legends={profile.legends} favorites={profile.favorites} isSelf={isSelf} />

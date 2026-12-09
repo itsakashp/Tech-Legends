@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/motion/primitives";
-import { EraLegend, Timeline } from "@/components/timeline/timeline";
+import { EraLegend, Timeline, type TimelineMilestone } from "@/components/timeline/timeline";
+import { MILESTONES } from "@/lib/milestones";
 import { getTimelineEntries } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Timeline",
-  description: "Two centuries of computing pioneers, ordered by birth year.",
+  description: "Two centuries of computing: the pioneers by birth year, and the inventions, papers and moments that changed everything.",
 };
 
 export default async function TimelinePage() {
-  const entries = (await getTimelineEntries()).filter((e) => e.born);
+  const all = await getTimelineEntries();
+  const entries = all.filter((e) => e.born);
+  const people = new Map(all.map((e) => [e.slug, { slug: e.slug, name: e.name, image: e.image }]));
+  const milestones: TimelineMilestone[] = MILESTONES.map((m) => ({
+    ...m,
+    people: m.legends.flatMap((slug) => (people.has(slug) ? [people.get(slug)!] : [])),
+  }));
   const first = entries[0]?.born ? new Date(entries[0].born).getUTCFullYear() : null;
   const last = entries.at(-1)?.born ? new Date(entries.at(-1)!.born!).getUTCFullYear() : null;
 
@@ -28,7 +35,8 @@ export default async function TimelinePage() {
             )}
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">
-            Follow computing from Victorian mathematics to the open-source era. Every legend sits at the year they were born.
+            Follow computing from Victorian mathematics to modern AI. Legends sit at the year they were born, alongside the
+            inventions, papers and moments that changed everything.
           </p>
           <div className="mt-6">
             <EraLegend />
@@ -36,7 +44,7 @@ export default async function TimelinePage() {
         </Reveal>
       </header>
       <div className="mt-6 lg:mt-0">
-        <Timeline entries={entries} />
+        <Timeline entries={entries} milestones={milestones} />
       </div>
     </section>
   );

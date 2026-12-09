@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Moon, Plus, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Library, Moon, Plus, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -123,6 +123,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/connections")} className={itemClass}>
             <Waypoints className="size-4 text-muted" /> Connections <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/collections")} className={itemClass}>
+            <Library className="size-4 text-muted" /> Collections <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/compare")} className={itemClass}>
             <Scale className="size-4 text-muted" /> Compare two legends <ArrowUpRight className="ml-auto size-4 text-muted" />

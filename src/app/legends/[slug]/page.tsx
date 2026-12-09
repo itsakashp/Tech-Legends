@@ -1,4 +1,18 @@
-import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, History, Hourglass, MapPin, PencilLine, Quote, Scale } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Cake,
+  ExternalLink,
+  History,
+  Hourglass,
+  Library,
+  MapPin,
+  Milestone,
+  PencilLine,
+  Quote,
+  Scale,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -13,7 +27,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getCollectionsFor } from "@/lib/collection-queries";
 import { getLegendConnections } from "@/lib/connection-queries";
+import { milestonesFor } from "@/lib/milestones";
 import { getRevisionCounts } from "@/lib/revision-queries";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
@@ -49,10 +65,12 @@ export default async function LegendPage({ params }: Props) {
     if (moved) permanentRedirect(`/legends/${moved}`);
     notFound();
   }
-  const [{ prev, next }, related, connections, revisions] = await Promise.all([
+  const milestones = milestonesFor(legend.slug);
+  const [{ prev, next }, related, connections, collections, revisions] = await Promise.all([
     getNeighbors(legend.id),
     getRelated(legend, 4),
     getLegendConnections(legend.id, viewer),
+    getCollectionsFor(legend.id),
     getRevisionCounts(legend.id),
   ]);
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
@@ -169,6 +187,18 @@ export default async function LegendPage({ params }: Props) {
               ))}
             </div>
           )}
+
+          {collections.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <Library className="size-4 text-lime" /> In
+              {collections.map((c, i) => (
+                <Link key={c.slug} href={`/collections/${c.slug}`} className="text-fg underline-offset-4 hover:underline">
+                  {c.title}
+                  {i < collections.length - 1 ? "," : ""}
+                </Link>
+              ))}
+            </p>
+          )}
         </div>
       </header>
 
@@ -228,6 +258,29 @@ export default async function LegendPage({ params }: Props) {
               )}
             </section>
           </Reveal>
+
+          {milestones.length > 0 && (
+            <Reveal>
+              <section aria-labelledby="milestones-heading">
+                <h2 id="milestones-heading" className="mb-5 flex items-center gap-3 font-display text-2xl font-semibold">
+                  <Milestone className="size-6 text-lime" /> Milestones
+                </h2>
+                <ol className="relative space-y-4 border-l border-line pl-6">
+                  {milestones.map((m) => (
+                    <li key={`${m.year}-${m.title}`} className="relative">
+                      <span className="absolute -left-[31px] top-1.5 size-2.5 rotate-45 bg-lime" aria-hidden />
+                      <p className="font-mono text-sm text-lime">{m.year}</p>
+                      <p className="font-medium">{m.title}</p>
+                      <p className="text-sm text-muted">{m.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+                <Link href="/timeline" className="mt-4 inline-flex text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+                  See them on the timeline
+                </Link>
+              </section>
+            </Reveal>
+          )}
 
           {legend.images.length > 1 && (
             <Reveal>

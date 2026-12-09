@@ -32,6 +32,14 @@ export const generateMetadata = (): Metadata => ({
   description:
     "A community tribute to the pioneers of computing: browse legends from Ada Lovelace to Linus Torvalds, explore the timeline, and add your own.",
   applicationName: "Tech Legends",
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        { url: "/feed.xml", title: "Tech Legends: new legends" },
+        { url: "/born/feed.xml", title: "Tech Legends: born on this day" },
+      ],
+    },
+  },
   openGraph: { type: "website", siteName: "Tech Legends" },
   twitter: { card: "summary_large_image" },
 });
