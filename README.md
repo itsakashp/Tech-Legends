@@ -43,6 +43,7 @@ docker compose up -d
 docker compose exec app npm run seed
 docker compose exec app npm run curate -- --apply   # optional: the full 38-legend set with Commons portraits
 docker compose exec app npm run connections -- --apply   # optional: curated connections between them
+docker compose exec app npm run collections -- --apply   # optional: curated collections such as Turing Award winners
 ```
 
 Open <http://localhost:3000>.
@@ -63,6 +64,7 @@ npm run seed -- --legacy   # v1-shaped data, for rehearsing the migration
 npm run migrate            # dry-run the v1 → v2 migration (add --apply to write)
 npm run curate             # dry-run the curated content in scripts/data/curation.ts (add --apply to write)
 npm run connections        # dry-run the curated connections in scripts/data/connections.ts (add --apply to write)
+npm run collections        # dry-run the curated collections in scripts/data/collections.ts (add --apply to write)
 ```
 
 ## Environment variables
