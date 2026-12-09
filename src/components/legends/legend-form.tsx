@@ -1,12 +1,14 @@
 "use client";
 
-import { LoaderCircle, Save } from "lucide-react";
+import { LoaderCircle, Save, Send } from "lucide-react";
 import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
 import { saveLegend, type LegendFormState } from "@/actions/legends";
+import { suggestEdit } from "@/actions/revisions";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { FIELDS, LIMITS } from "@/lib/constants";
+import { SUMMARY_CHARS } from "@/lib/revisions";
 import { excerpt } from "@/lib/format";
 import type { LegendImage } from "@/lib/types";
 import { LegendCard } from "./legend-card";
@@ -61,9 +63,22 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; defaults: LegendFormValues; isAdmin?: boolean }) {
-  const [state, action, pending] = useActionState(saveLegend, initial);
+export function LegendForm({
+  id,
+  defaults,
+  isAdmin = false,
+  mode = "edit",
+}: {
+  id?: string;
+  defaults: LegendFormValues;
+  isAdmin?: boolean;
+  /** "suggest" proposes changes for review instead of saving them; portraits can't be changed. */
+  mode?: "edit" | "suggest";
+}) {
+  const suggesting = mode === "suggest";
+  const [state, action, pending] = useActionState(suggesting ? suggestEdit : saveLegend, initial);
   const [v, setV] = useState(defaults);
+  const [summary, setSummary] = useState("");
   const [images, setImages] = useState<UploadItem[]>(() =>
     defaults.images.map((img) => ({ key: img.filename, url: img.url, filename: img.filename, credit: img.credit, creditUrl: img.creditUrl })),
   );
@@ -126,15 +141,17 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
           </p>
         )}
 
-        <WikidataFill
-          legendId={id}
-          values={v}
-          imageCount={images.length}
-          onApply={(patch, image) => {
-            setV((prev) => ({ ...prev, ...patch }));
-            if (image) setImages((prev) => [...prev, image].slice(0, LIMITS.imagesPerLegend));
-          }}
-        />
+        {!suggesting && (
+          <WikidataFill
+            legendId={id}
+            values={v}
+            imageCount={images.length}
+            onApply={(patch, image) => {
+              setV((prev) => ({ ...prev, ...patch }));
+              if (image) setImages((prev) => [...prev, image].slice(0, LIMITS.imagesPerLegend));
+            }}
+          />
+        )}
 
         <Section title="Who are they?" description="The essentials that appear on every card.">
           <Field label="Full name" htmlFor="name" error={errors?.name}>
@@ -213,18 +230,55 @@ export function LegendForm({ id, defaults, isAdmin = false }: { id?: string; def
           </Field>
         </Section>
 
-        <Section title="Portraits" description="The first image is the cover. Faces are auto-centred when cropped.">
-          <Uploader items={images} onChange={setImages} canEditCredits={isAdmin} />
-          {errors?.images && <p className="text-sm text-danger">{errors.images[0]}</p>}
-        </Section>
+        {!suggesting && (
+          <Section title="Portraits" description="The first image is the cover. Faces are auto-centred when cropped.">
+            <Uploader items={images} onChange={setImages} canEditCredits={isAdmin} />
+            {errors?.images && <p className="text-sm text-danger">{errors.images[0]}</p>}
+          </Section>
+        )}
+
+        {(suggesting || id) && (
+          <Section
+            title={suggesting ? "Your suggestion" : "Edit summary"}
+            description={
+              suggesting
+                ? "The author or an admin reviews it before it goes live. A source helps them say yes."
+                : "Shown in the legend's history next to this change."
+            }
+          >
+            <Field
+              label={suggesting ? "What did you change, and why?" : "What changed?"}
+              htmlFor="summary"
+              optional={!suggesting}
+              error={errors?.summary}
+              counter={{ value: summary.length, max: SUMMARY_CHARS }}
+            >
+              <Input
+                id="summary"
+                name="summary"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                maxLength={SUMMARY_CHARS}
+                placeholder={suggesting ? "e.g. Fixed the birth date, per the Britannica entry" : "e.g. Expanded the biography"}
+                required={suggesting}
+              />
+            </Field>
+          </Section>
+        )}
 
         <div className="glass sticky bottom-24 z-10 flex items-center justify-between gap-4 rounded-full p-2 pl-5 md:bottom-4">
           <p className="hidden text-sm text-muted sm:block">
-            {uploading ? "Waiting for uploads to finish…" : id ? "Changes go live immediately." : "Your legend will be public."}
+            {uploading
+              ? "Waiting for uploads to finish…"
+              : suggesting
+                ? "Nothing changes until it's approved."
+                : id
+                  ? "Changes go live immediately."
+                  : "Your legend will be public."}
           </p>
           <Button type="submit" size="lg" disabled={pending || uploading} className="ml-auto">
-            {pending ? <LoaderCircle className="animate-spin" /> : <Save />}
-            {id ? "Save changes" : "Publish legend"}
+            {pending ? <LoaderCircle className="animate-spin" /> : suggesting ? <Send /> : <Save />}
+            {suggesting ? "Send suggestion" : id ? "Save changes" : "Publish legend"}
           </Button>
         </div>
       </div>

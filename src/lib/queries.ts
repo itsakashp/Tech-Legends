@@ -291,6 +291,9 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
           createdAt?: Date;
           editedAt?: Date;
           hidden?: boolean;
+          parent?: Types.ObjectId;
+          upvotes?: number;
+          upvoters?: Types.ObjectId[];
           author?: { _id: Types.ObjectId; username: string } | null;
         }[]
       >(),
@@ -338,6 +341,9 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
         canModify: mayModify,
         hidden,
         reported: reported.has(String(c._id)),
+        parentId: c.parent ? String(c.parent) : null,
+        upvotes: c.upvotes ?? 0,
+        upvoted: Boolean(viewer && c.upvoters?.some((id) => String(id) === viewer.id)),
       };
     }),
   };
