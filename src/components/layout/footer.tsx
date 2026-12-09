@@ -34,6 +34,7 @@ export function Footer() {
             <li><Link className="transition hover:text-lime" href="/widgets">Widgets and RSS</Link></li>
             <li><Link className="transition hover:text-lime" href="/play">Daily game</Link></li>
             <li><Link className="transition hover:text-lime" href="/legends/new">Add a legend</Link></li>
+            <li><Link className="transition hover:text-lime" href="/contributors">Contributors</Link></li>
           </ul>
         </div>
         <div>
