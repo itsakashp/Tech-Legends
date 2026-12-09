@@ -28,6 +28,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="transition hover:text-lime" href="/legends">All legends</Link></li>
             <li><Link className="transition hover:text-lime" href="/timeline">Timeline</Link></li>
+            <li><Link className="transition hover:text-lime" href="/connections">Connections</Link></li>
             <li><Link className="transition hover:text-lime" href="/born">Born on this day</Link></li>
             <li><Link className="transition hover:text-lime" href="/play">Daily game</Link></li>
             <li><Link className="transition hover:text-lime" href="/legends/new">Add a legend</Link></li>

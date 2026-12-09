@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Moon, Plus, Search, Sun, UserRound } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Moon, Plus, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -120,6 +120,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/timeline")} className={itemClass}>
             <Clock className="size-4 text-muted" /> Timeline <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/connections")} className={itemClass}>
+            <Waypoints className="size-4 text-muted" /> Connections <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/legends/new")} className={itemClass}>
             <Plus className="size-4 text-muted" /> Add a legend <ArrowUpRight className="ml-auto size-4 text-muted" />
