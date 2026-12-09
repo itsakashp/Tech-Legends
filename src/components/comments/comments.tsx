@@ -1,11 +1,11 @@
 "use client";
 
-import { EyeOff, Flag, LoaderCircle, MessageCircle, Pencil, Trash } from "lucide-react";
+import { ArrowBigUp, EyeOff, Flag, LoaderCircle, MessageCircle, Pencil, Reply, Trash } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { addComment, deleteComment, editComment } from "@/actions/comments";
+import { addComment, deleteComment, editComment, toggleUpvote } from "@/actions/comments";
 import { reportComment } from "@/actions/reports";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -30,10 +30,11 @@ export function Comments({
   const [comments, setComments] = useState(initial);
   const [text, setText] = useState("");
   const [posting, startPosting] = useTransition();
+  /** Thread being replied to, and the comment the reply answers. */
+  const [replying, setReplying] = useState<{ thread: string; to: CommentData } | null>(null);
 
-  function submit() {
-    const value = text.trim();
-    if (!value) return;
+  /** Posts optimistically; returns false if it failed so the caller can keep the text. */
+  function post(value: string, parent?: CommentData, onFail?: (value: string) => void) {
     const temp: CommentData = {
       id: `temp-${Date.now()}`,
       text: value,
@@ -43,20 +44,37 @@ export function Comments({
       canModify: false,
       hidden: false,
       reported: false,
+      parentId: parent ? (parent.parentId ?? parent.id) : null,
+      upvotes: 0,
+      upvoted: false,
     };
-    setComments((c) => [temp, ...c]);
-    setText("");
+    setComments((c) => (parent ? [...c, temp] : [temp, ...c]));
     startPosting(async () => {
-      const res = await addComment(legendId, value);
+      const res = await addComment(legendId, value, parent?.id);
       if (res.ok && res.data) {
         setComments((c) => c.map((x) => (x.id === temp.id ? res.data! : x)));
       } else {
         setComments((c) => c.filter((x) => x.id !== temp.id));
-        setText(value);
+        onFail?.(value);
         if (!res.ok) toast.error(res.error);
       }
     });
   }
+
+  function submit() {
+    const value = text.trim();
+    if (!value) return;
+    setText("");
+    post(value, undefined, setText);
+  }
+
+  const update = (id: string) => (patch: Partial<CommentData>) =>
+    setComments((all) => all.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  // Removing a thread's first comment removes its replies too, as on the server.
+  const remove = (id: string) => () => setComments((all) => all.filter((x) => x.id !== id && x.parentId !== id));
+  const threads = comments.filter((c) => !c.parentId);
+  const repliesTo = (id: string) =>
+    comments.filter((c) => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
   return (
     <section aria-labelledby="comments-heading" className="space-y-6">
@@ -110,23 +128,61 @@ export function Comments({
 
       <ul className="space-y-3">
         <AnimatePresence initial={false}>
-          {comments.map((c) => (
-            <motion.li
-              key={c.id}
-              layout
-              initial={{ opacity: 0, y: -10, scale: 0.98 }}
-              animate={{ opacity: c.id.startsWith("temp-") ? 0.6 : 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -30, height: 0, marginTop: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <CommentItem
-                comment={c}
-                signedIn={Boolean(viewer)}
-                onChange={(patch) => setComments((all) => all.map((x) => (x.id === c.id ? { ...x, ...patch } : x)))}
-                onRemove={() => setComments((all) => all.filter((x) => x.id !== c.id))}
-              />
-            </motion.li>
-          ))}
+          {threads.map((c) => {
+            const replies = repliesTo(c.id);
+            return (
+              <motion.li
+                key={c.id}
+                layout
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                animate={{ opacity: c.id.startsWith("temp-") ? 0.6 : 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -30, height: 0, marginTop: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <CommentItem
+                  comment={c}
+                  signedIn={Boolean(viewer)}
+                  onChange={update(c.id)}
+                  onRemove={remove(c.id)}
+                  onReply={() => setReplying({ thread: c.id, to: c })}
+                />
+                {(replies.length > 0 || replying?.thread === c.id) && (
+                  <ul className="ml-4 mt-2 space-y-2 border-l border-line pl-3 sm:ml-8 sm:pl-5" aria-label={`Replies to ${c.author?.username ?? "a comment"}`}>
+                    {replies.map((r) => (
+                      <li key={r.id} className={r.id.startsWith("temp-") ? "opacity-60" : undefined}>
+                        <CommentItem
+                          comment={r}
+                          signedIn={Boolean(viewer)}
+                          onChange={update(r.id)}
+                          onRemove={remove(r.id)}
+                          onReply={() => setReplying({ thread: c.id, to: r })}
+                          compact
+                        />
+                      </li>
+                    ))}
+                    {replying?.thread === c.id && viewer && (
+                      <li>
+                        <ReplyForm
+                          key={replying.to.id}
+                          viewer={viewer}
+                          to={replying.to}
+                          posting={posting}
+                          onCancel={() => setReplying(null)}
+                          onSubmit={(value, restore) => {
+                            setReplying(null);
+                            post(value, replying.to, (v) => {
+                              setReplying({ thread: c.id, to: replying.to });
+                              restore(v);
+                            });
+                          }}
+                        />
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </motion.li>
+            );
+          })}
         </AnimatePresence>
         {comments.length === 0 && (
           <li className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center text-muted">
@@ -143,21 +199,40 @@ function CommentItem({
   signedIn,
   onChange,
   onRemove,
+  onReply,
+  compact = false,
 }: {
   comment: CommentData;
   signedIn: boolean;
   onChange: (patch: Partial<CommentData>) => void;
   onRemove: () => void;
+  onReply: () => void;
+  compact?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.text);
   const [pending, startTransition] = useTransition();
+  const [voting, startVoting] = useTransition();
   const name = comment.author?.username ?? "former member";
+  const temp = comment.id.startsWith("temp-");
+
+  function vote() {
+    const next = !comment.upvoted;
+    onChange({ upvoted: next, upvotes: comment.upvotes + (next ? 1 : -1) });
+    startVoting(async () => {
+      const res = await toggleUpvote(comment.id);
+      if (res.ok && res.data) onChange(res.data);
+      else {
+        onChange({ upvoted: comment.upvoted, upvotes: comment.upvotes });
+        if (!res.ok) toast.error(res.error);
+      }
+    });
+  }
 
   return (
-    <article className="glass rounded-[24px] p-4 sm:p-5">
+    <article id={`comment-${comment.id}`} className={cn("glass scroll-mt-28", compact ? "rounded-[20px] p-3.5 sm:p-4" : "rounded-[24px] p-4 sm:p-5")}>
       <header className="flex items-center gap-3">
-        <Avatar name={name} size={36} />
+        <Avatar name={name} size={compact ? 30 : 36} />
         <div className="min-w-0 flex-1">
           {comment.author ? (
             <Link href={`/u/${comment.author.username}`} className="font-medium hover:underline">
@@ -241,7 +316,92 @@ function CommentItem({
           {comment.hidden && !comment.canModify ? "This comment is hidden while moderators review it." : comment.text}
         </p>
       )}
+      {!editing && !temp && (
+        <footer className="-mb-1 -ml-2 mt-2 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={vote}
+            disabled={!signedIn || comment.canModify || voting}
+            aria-pressed={comment.upvoted}
+            aria-label={comment.upvoted ? "Remove upvote" : "Upvote"}
+            title={!signedIn ? "Sign in to upvote" : comment.canModify ? "Your comment" : undefined}
+            className={cn(
+              "inline-flex h-8 items-center gap-1 rounded-full px-2 text-sm transition disabled:cursor-default",
+              comment.upvoted ? "text-lime" : "text-muted enabled:hover:bg-surface-2 enabled:hover:text-fg",
+            )}
+          >
+            <ArrowBigUp className={cn("size-[18px]", comment.upvoted && "fill-current")} />
+            <span className="font-mono text-xs">{comment.upvotes}</span>
+          </button>
+          {signedIn && (
+            <button
+              type="button"
+              onClick={onReply}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm text-muted transition hover:bg-surface-2 hover:text-fg"
+            >
+              <Reply className="size-4" /> Reply
+            </button>
+          )}
+        </footer>
+      )}
     </article>
+  );
+}
+
+function ReplyForm({
+  viewer,
+  to,
+  posting,
+  onSubmit,
+  onCancel,
+}: {
+  viewer: string;
+  to: CommentData;
+  posting: boolean;
+  onSubmit: (value: string, restore: (value: string) => void) => void;
+  onCancel: () => void;
+}) {
+  const [text, setText] = useState(to.parentId && to.author ? `@${to.author.username} ` : "");
+  const send = () => {
+    const value = text.trim();
+    if (value) onSubmit(value, setText);
+  };
+  return (
+    <form
+      className="glass rounded-[20px] p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send();
+      }}
+    >
+      <div className="flex gap-3">
+        <Avatar name={viewer} size={30} className="mt-1" />
+        <label className="flex-1">
+          <span className="sr-only">Reply to {to.author?.username ?? "this comment"}</span>
+          <Textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send();
+              if (e.key === "Escape") onCancel();
+            }}
+            placeholder={`Reply to @${to.author?.username ?? "them"}`}
+            maxLength={LIMITS.commentChars}
+            rows={2}
+            autoFocus
+            className="min-h-12 resize-none border-0 bg-transparent px-1 shadow-none focus:shadow-none"
+          />
+        </label>
+      </div>
+      <div className="mt-2 flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" size="sm" disabled={posting || !text.trim()}>
+          {posting && <LoaderCircle className="animate-spin" />} Reply
+        </Button>
+      </div>
+    </form>
   );
 }
 
