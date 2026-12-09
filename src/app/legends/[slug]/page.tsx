@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, History, Hourglass, MapPin, PencilLine, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, Cake, ExternalLink, History, Hourglass, Library, MapPin, PencilLine, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -12,6 +12,7 @@ import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/compo
 import { Avatar } from "@/components/ui/avatar";
 import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getCollectionsFor } from "@/lib/collection-queries";
 import { getLegendConnections } from "@/lib/connection-queries";
 import { getRevisionCounts } from "@/lib/revision-queries";
 import { isObjectId } from "@/lib/db";
@@ -48,10 +49,11 @@ export default async function LegendPage({ params }: Props) {
     if (moved) permanentRedirect(`/legends/${moved}`);
     notFound();
   }
-  const [{ prev, next }, related, connections, revisions] = await Promise.all([
+  const [{ prev, next }, related, connections, collections, revisions] = await Promise.all([
     getNeighbors(legend.id),
     getRelated(legend, 4),
     getLegendConnections(legend.id, viewer),
+    getCollectionsFor(legend.id),
     getRevisionCounts(legend.id),
   ]);
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
@@ -162,6 +164,18 @@ export default async function LegendPage({ params }: Props) {
                 </Link>
               ))}
             </div>
+          )}
+
+          {collections.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <Library className="size-4 text-lime" /> In
+              {collections.map((c, i) => (
+                <Link key={c.slug} href={`/collections/${c.slug}`} className="text-fg underline-offset-4 hover:underline">
+                  {c.title}
+                  {i < collections.length - 1 ? "," : ""}
+                </Link>
+              ))}
+            </p>
           )}
         </div>
       </header>
