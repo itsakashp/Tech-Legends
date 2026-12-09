@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, BookOpen, Clock, Compass, Moon, Plus, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Moon, Plus, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -126,6 +126,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/legends/new")} className={itemClass}>
             <Plus className="size-4 text-muted" /> Add a legend <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/play")} className={itemClass}>
+            <Gamepad2 className="size-4 text-muted" /> Daily game: guess the legend <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go(username ? `/u/${username}` : "/login")} className={itemClass}>
             <UserRound className="size-4 text-muted" /> {username ? "Your profile" : "Sign in"}
