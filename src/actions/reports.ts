@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AUTO_HIDE_REPORTS } from "@/lib/constants";
 import { dbConnect, isObjectId } from "@/lib/db";
+import { removeComments } from "@/lib/comment-store";
 import { rateLimit } from "@/lib/rate-limit";
 import type { ActionResult } from "@/lib/types";
 import { reportSchema } from "@/lib/validation";
 import { Comment } from "@/models/Comment";
-import { Legend } from "@/models/Legend";
 import { Report } from "@/models/Report";
 
 /** Flags a comment for moderators. Enough open reports hide it until an admin reviews it. */
@@ -57,11 +57,8 @@ export async function moderateComment(commentId: string, decision: "keep" | "del
       Report.updateMany({ comment: commentId, status: "open" }, { $set: { status: "dismissed", ...resolution } }),
     ]);
   } else {
-    await Promise.all([
-      Legend.updateMany({ comments: commentId }, { $pull: { comments: commentId } }),
-      Comment.deleteOne({ _id: commentId }),
-      Report.updateMany({ comment: commentId, status: "open" }, { $set: { status: "resolved", ...resolution } }),
-    ]);
+    // Deleting a comment removes its replies too.
+    await removeComments([commentId], resolution);
   }
   revalidatePath("/", "layout");
   return { ok: true, message: decision === "keep" ? "Reports dismissed; the comment stays." : "Comment deleted." };
