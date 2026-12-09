@@ -29,6 +29,11 @@ export type CommentData = {
   hidden: boolean;
   /** Whether the current viewer has already reported it. */
   reported: boolean;
+  /** The top-level comment this replies to, if it's a reply. */
+  parentId: string | null;
+  upvotes: number;
+  /** Whether the current viewer has upvoted it. */
+  upvoted: boolean;
 };
 
 export type LegendDetailData = LegendCardData & {

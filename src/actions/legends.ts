@@ -9,48 +9,25 @@ import { deleteStoredImages } from "@/lib/images/storage";
 import { verifyCredit, verifyUpload } from "@/lib/images/token";
 import { uniqueSlug } from "@/lib/slug";
 import type { ActionResult } from "@/lib/types";
+import { readLegendForm } from "@/lib/legend-form-data";
+import { recordEdit, trackedFromDoc } from "@/lib/revision-store";
+import { trackedFromInput } from "@/lib/revisions";
 import { fieldErrors, legendSchema } from "@/lib/validation";
 import { Comment } from "@/models/Comment";
 import { Connection } from "@/models/Connection";
 import { Legend } from "@/models/Legend";
 import { Report } from "@/models/Report";
+import { Revision } from "@/models/Revision";
 import { User } from "@/models/User";
 
 export type LegendFormState = ActionResult;
-
-function readForm(formData: FormData) {
-  let images: unknown = [];
-  try {
-    images = JSON.parse(String(formData.get("images") ?? "[]"));
-  } catch {
-    images = [];
-  }
-  return {
-    name: String(formData.get("name") ?? ""),
-    born: String(formData.get("born") ?? ""),
-    died: String(formData.get("died") ?? ""),
-    POB: String(formData.get("POB") ?? ""),
-    knownFor: String(formData.get("knownFor") ?? ""),
-    fields: formData.getAll("fields").map(String),
-    about: String(formData.get("about") ?? ""),
-    quote: String(formData.get("quote") ?? ""),
-    quoteSource: String(formData.get("quoteSource") ?? ""),
-    sourceUrl: String(formData.get("sourceUrl") ?? ""),
-    awards: String(formData.get("awards") ?? "")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean),
-    wikidataId: String(formData.get("wikidataId") ?? ""),
-    images,
-  };
-}
 
 /** Creates a legend (no `id` in the form) or updates one the user may modify. */
 export async function saveLegend(_prev: LegendFormState, formData: FormData): Promise<LegendFormState> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Your session expired. Sign in again to save." };
 
-  const parsed = legendSchema.safeParse(readForm(formData));
+  const parsed = legendSchema.safeParse(readLegendForm(formData));
   if (!parsed.success) {
     return { ok: false, error: "Some fields need attention.", fieldErrors: fieldErrors(parsed.error) };
   }
@@ -105,9 +82,11 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     ),
   };
 
+  const summary = String(formData.get("summary") ?? "");
   let slug: string;
   if (existing) {
     const removed = existing.images.map((i) => i.filename).filter((f) => !input.images.some((img) => img.filename === f));
+    const before = trackedFromDoc(existing);
     existing.set(fields);
     if (!input.died) existing.set("died", undefined);
     for (const key of ["knownFor", "quote", "quoteSource", "sourceUrl", "wikidataId"] as const) {
@@ -116,11 +95,13 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     if (!input.awards.length) existing.set("awards", undefined);
     if (!existing.slug) existing.slug = await uniqueSlug(input.name, async (s) => Boolean(await Legend.exists({ slug: s })));
     await existing.save();
+    await recordEdit(existing._id, user.id, before, trackedFromInput(input), summary);
     await deleteStoredImages(removed);
     slug = existing.slug!;
   } else {
     slug = await uniqueSlug(input.name, async (s) => Boolean(await Legend.exists({ slug: s })));
-    await Legend.create({ ...fields, slug, author: user.id });
+    const created = await Legend.create({ ...fields, slug, author: user.id });
+    await recordEdit(created._id, user.id, null, trackedFromInput(input), summary);
   }
 
   revalidatePath("/", "layout");
@@ -138,6 +119,7 @@ export async function deleteLegend(id: string): Promise<ActionResult> {
 
   await Promise.all([
     Connection.deleteMany({ $or: [{ from: legend._id }, { to: legend._id }] }),
+    Revision.deleteMany({ legend: legend._id }),
     Comment.deleteMany({ _id: { $in: legend.comments } }),
     Report.deleteMany({ comment: { $in: legend.comments } }),
     User.updateMany({ favorites: legend._id }, { $pull: { favorites: legend._id } }),
