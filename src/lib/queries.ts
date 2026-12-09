@@ -382,6 +382,7 @@ export async function getProfile(username: string) {
   const authored = new Set(authoredIds.map(String));
   const favorites = new Set((user.favorites ?? []).map(String));
   return {
+    id: String(user._id),
     username: user.username,
     bio: user.bio || "",
     role: user.role === "admin" ? "admin" : "user",
