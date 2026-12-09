@@ -11,6 +11,7 @@ import {
   Milestone,
   PencilLine,
   Quote,
+  Scale,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,6 +24,7 @@ import { LegendCard } from "@/components/legends/legend-card";
 import { ParallaxPortrait } from "@/components/legends/legend-hero";
 import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCollectionsFor } from "@/lib/collection-queries";
@@ -124,6 +126,11 @@ export default async function LegendPage({ params }: Props) {
           <Reveal delay={0.4} className="flex flex-wrap items-center gap-2">
             <FavoriteButton legendId={legend.id} initial={legend.isFavorite} count={legend.favoriteCount} signedIn={Boolean(viewer)} />
             <ShareButton title={legend.name} text={legend.knownFor || `${legend.name} on Tech Legends`} />
+            <Button asChild variant="secondary">
+              <Link href={`/compare?a=${legend.slug}`} aria-label={`Compare ${legend.name} with another legend`}>
+                <Scale /> <span className="hidden sm:inline">Compare</span>
+              </Link>
+            </Button>
           </Reveal>
 
           <Stagger className="grid gap-3 sm:grid-cols-2">
