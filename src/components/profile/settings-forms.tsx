@@ -46,16 +46,18 @@ export function ProfileForm({ bio }: { bio: string }) {
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ hasPassword = true }: { hasPassword?: boolean }) {
   const [state, action, pending] = useActionState(changePassword, initial);
   const [next, setNext] = useState("");
   const errors = state.ok ? undefined : state.fieldErrors;
   useResultToast(state);
   return (
     <form action={action} className="space-y-5" noValidate>
-      <Field label="Current password" htmlFor="current" error={errors?.current}>
-        <PasswordInput id="current" name="current" autoComplete="current-password" aria-invalid={Boolean(errors?.current)} />
-      </Field>
+      {hasPassword && (
+        <Field label="Current password" htmlFor="current" error={errors?.current}>
+          <PasswordInput id="current" name="current" autoComplete="current-password" aria-invalid={Boolean(errors?.current)} />
+        </Field>
+      )}
       <Field label="New password" htmlFor="next" error={errors?.next}>
         <PasswordInput
           id="next"
@@ -71,7 +73,7 @@ export function PasswordForm() {
         <PasswordInput id="confirm" name="confirm" autoComplete="new-password" aria-invalid={Boolean(errors?.confirm)} />
       </Field>
       <Button type="submit" variant="secondary" disabled={pending}>
-        {pending && <LoaderCircle className="animate-spin" />} Update password
+        {pending && <LoaderCircle className="animate-spin" />} {hasPassword ? "Update password" : "Set password"}
       </Button>
     </form>
   );

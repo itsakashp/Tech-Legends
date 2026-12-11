@@ -11,6 +11,7 @@ export const DISALLOW = [
   "/admin/",
   "/settings",
   "/reset-password/",
+  "/auth/",
   "/legends/new$",
   "/legends/new?",
   "/legends/*/edit$",
