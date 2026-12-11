@@ -250,6 +250,7 @@ type DetailDoc = {
   quote?: string;
   quoteSource?: string;
   sourceUrl?: string;
+  sources?: string[];
   wikidataId?: string;
   awards?: string[];
   images?: { url: string; filename: string; credit?: string; creditUrl?: string }[];
@@ -316,6 +317,7 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
     quote: doc.quote || "",
     quoteSource: doc.quoteSource || "",
     sourceUrl: doc.sourceUrl || "",
+    sources: doc.sources ?? [],
     wikidataId: doc.wikidataId || "",
     onMap: typeof doc.birthCoords?.lat === "number",
     awards: doc.awards ?? [],
@@ -419,6 +421,7 @@ export async function getLegendForEdit(param: string) {
       quote: doc.quote || "",
       quoteSource: doc.quoteSource || "",
       sourceUrl: doc.sourceUrl || "",
+      sources: (doc.sources ?? []).join("\n"),
       awards: (doc.awards ?? []).join("\n"),
       wikidataId: doc.wikidataId || "",
       images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({

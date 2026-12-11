@@ -41,6 +41,8 @@ export type LegendDetailData = LegendCardData & {
   quote: string;
   quoteSource: string;
   sourceUrl: string;
+  /** Further sources as "Title | https://…" lines. */
+  sources: string[];
   wikidataId: string;
   /** Has birthplace coordinates, so it appears on the birthplace map. */
   onMap: boolean;

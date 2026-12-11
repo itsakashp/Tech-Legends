@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FIELDS, LIMITS, REPORT_REASONS, type ReportReason } from "@/lib/constants";
+import { MAX_SOURCES, parseSource } from "@/lib/sources";
 import { passwordScore } from "@/lib/auth/password-score";
 
 const isoDate = z
@@ -50,6 +51,15 @@ export const legendSchema = z
       .union([z.url({ protocol: /^https$/, message: "Use a full https:// link" }), z.literal("")])
       .optional()
       .transform((v) => v || undefined),
+    sources: z
+      .array(z.string().trim().max(300, "Keep each source under 300 characters"))
+      .transform((list) => [...new Set(list.filter(Boolean))])
+      .pipe(
+        z
+          .array(z.string().refine((line) => parseSource(line) !== null, "Each source needs a full https:// link"))
+          .max(MAX_SOURCES, `Up to ${MAX_SOURCES} sources`),
+      )
+      .default([]),
     images: z.array(imageRefSchema).max(LIMITS.imagesPerLegend, `Up to ${LIMITS.imagesPerLegend} images`).default([]),
     awards: z
       .array(z.string().trim().max(100, "Keep each award under 100 characters"))
@@ -104,6 +114,11 @@ export const forgotPasswordSchema = z.object({
 export const resetPasswordSchema = z
   .object({ password: newPasswordSchema, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don't match" });
+
+export const citationFlagSchema = z.object({
+  claim: z.string().trim().min(10, "Paste the sentence that needs a source").max(300, "Keep it under 300 characters"),
+  note: z.string().trim().max(280, "Keep the note under 280 characters").default(""),
+});
 
 export const profileSchema = z.object({
   bio: z.string().trim().max(280, "Keep your bio under 280 characters"),

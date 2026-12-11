@@ -10,6 +10,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { FIELDS, LIMITS } from "@/lib/constants";
 import { SUMMARY_CHARS } from "@/lib/revisions";
 import { excerpt } from "@/lib/format";
+import { MAX_SOURCES } from "@/lib/sources";
 import type { LegendImage } from "@/lib/types";
 import { LegendCard } from "./legend-card";
 import { Uploader, type UploadItem } from "./uploader";
@@ -26,6 +27,8 @@ export type LegendFormValues = {
   quote: string;
   quoteSource: string;
   sourceUrl: string;
+  /** Further sources, one "Title | https://…" per line. */
+  sources: string;
   /** One award per line. */
   awards: string;
   wikidataId: string;
@@ -43,6 +46,7 @@ export const EMPTY_LEGEND: LegendFormValues = {
   quote: "",
   quoteSource: "",
   sourceUrl: "",
+  sources: "",
   awards: "",
   wikidataId: "",
   images: [],
@@ -227,6 +231,20 @@ export function LegendForm({
           </div>
           <Field label="Source link" htmlFor="sourceUrl" optional error={errors?.sourceUrl} hint="Wikipedia or another reliable page (https).">
             <Input {...bind("sourceUrl")} type="url" inputMode="url" placeholder="https://en.wikipedia.org/wiki/…" />
+          </Field>
+          <Field
+            label="Further sources"
+            htmlFor="sources"
+            optional
+            error={errors?.sources}
+            hint={`One per line as "Title | https://link". Cite them in the biography as [2], [3]… (the source link above is [1]). Up to ${MAX_SOURCES}.`}
+          >
+            <Textarea
+              {...bind("sources")}
+              rows={3}
+              className="min-h-24"
+              placeholder={"Turing's 1936 paper | https://…\nObituary, The Guardian | https://…"}
+            />
           </Field>
         </Section>
 
