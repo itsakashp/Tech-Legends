@@ -2,9 +2,12 @@ import { ArrowUpRight, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { siteUrl } from "@/lib/env";
 import { getFieldSummaries } from "@/lib/field-queries";
 import { portrait } from "@/lib/images/url";
+import { itemList } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Fields",
@@ -17,6 +20,13 @@ export default async function FieldsPage() {
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <JsonLd
+        data={itemList(siteUrl(), {
+          name: "Fields",
+          path: "/fields",
+          items: fields.map((f) => ({ name: f.field, path: `/fields/${f.slug}` })),
+        })}
+      />
       <Reveal>
         <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-lime">
           <Layers className="size-4" /> Fields

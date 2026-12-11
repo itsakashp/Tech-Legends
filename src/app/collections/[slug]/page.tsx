@@ -2,6 +2,7 @@ import { ArrowLeft, Library, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCollection } from "@/lib/collection-queries";
 import { siteUrl } from "@/lib/env";
+import { breadcrumbList, itemList } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,24 +29,22 @@ export default async function CollectionPage({ params }: Props) {
   const [collection, user] = await Promise.all([params.then((p) => getCollection(p.slug)), getCurrentUser()]);
   if (!collection) notFound();
   const url = `${siteUrl()}/collections/${collection.slug}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: collection.title,
-    description: collection.description,
-    url,
-    numberOfItems: collection.items.length,
-    itemListElement: collection.items.map((item, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: `${siteUrl()}/legends/${item.legend.slug}`,
-      name: item.legend.name,
-    })),
-  };
+  const jsonLd = [
+    itemList(siteUrl(), {
+      name: collection.title,
+      description: collection.description,
+      path: `/collections/${collection.slug}`,
+      items: collection.items.map((item) => ({ name: item.legend.name, path: `/legends/${item.legend.slug}` })),
+    }),
+    breadcrumbList(siteUrl(), [
+      { name: "Collections", path: "/collections" },
+      { name: collection.title, path: `/collections/${collection.slug}` },
+    ]),
+  ];
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
       <Link href="/collections" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-fg">
         <ArrowLeft className="size-4" /> All collections
       </Link>

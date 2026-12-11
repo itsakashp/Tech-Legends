@@ -11,9 +11,11 @@ import {
   StatsBand,
   TimelineTeaser,
 } from "@/components/home/sections";
+import { JsonLd } from "@/components/json-ld";
 import { monthDayOf } from "@/lib/birthdays";
 import { listCollections } from "@/lib/collection-queries";
 import { FIELDS } from "@/lib/constants";
+import { siteUrl } from "@/lib/env";
 import { getFeatured, getLegendDetail, getLegendOfTheDay, getStats, getTimeline } from "@/lib/queries";
 
 export default async function HomePage() {
@@ -32,6 +34,15 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Tech Legends",
+          url: `${siteUrl()}/`,
+          description: "A tribute to the people who built computing, from the first algorithm to the web in your pocket.",
+        }}
+      />
       <Hero nodes={nodes} count={stats.legends} />
       <div className="space-y-28 sm:space-y-36">
         <StatsBand stats={stats} />
