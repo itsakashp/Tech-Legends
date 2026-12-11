@@ -10,6 +10,8 @@ export type ContributorStats = {
   comments: number;
   upvotesReceived: number;
   connections: number;
+  /** Live changes that filled in a fact that was empty, such as a missing quote or source. */
+  gapsFilled: number;
 };
 
 export const EMPTY_STATS: ContributorStats = {
@@ -20,6 +22,7 @@ export const EMPTY_STATS: ContributorStats = {
   comments: 0,
   upvotesReceived: 0,
   connections: 0,
+  gapsFilled: 0,
 };
 
 export const BADGES = [
@@ -28,6 +31,7 @@ export const BADGES = [
   { id: "editor", label: "Ten edits", description: "Made ten changes that went live", stat: "edits", goal: 10, icon: "pencil" },
   { id: "fact-checker", label: "Fact checker", description: "Had a suggested edit approved", stat: "approvedSuggestions", goal: 1, icon: "check" },
   { id: "guardian", label: "Helpful report", description: "Reported a comment that moderators removed", stat: "helpfulReports", goal: 1, icon: "shield" },
+  { id: "gap-filler", label: "Gap filler", description: "Filled in three missing facts", stat: "gapsFilled", goal: 3, icon: "puzzle" },
   { id: "connector", label: "Connector", description: "Linked five pairs of legends", stat: "connections", goal: 5, icon: "waypoints" },
   { id: "conversationalist", label: "Conversation starter", description: "Posted ten comments", stat: "comments", goal: 10, icon: "message" },
   { id: "crowd-favourite", label: "Crowd favourite", description: "Received ten upvotes on comments", stat: "upvotesReceived", goal: 10, icon: "upvote" },
@@ -56,6 +60,7 @@ export const SCORE_WEIGHTS: Record<keyof ContributorStats, number> = {
   approvedSuggestions: 2,
   helpfulReports: 3,
   connections: 2,
+  gapsFilled: 2,
   comments: 1,
   upvotesReceived: 1,
 };

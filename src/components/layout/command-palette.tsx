@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowDownUp, ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Globe2, Layers, Library, Milestone, Moon, Plus, Quote, Route, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Globe2, HandHelping, Layers, Library, Milestone, Moon, Plus, Quote, Route, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -141,6 +141,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/degrees")} className={itemClass}>
             <Route className="size-4 text-muted" /> Six degrees: how two legends connect <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/help-wanted")} className={itemClass}>
+            <HandHelping className="size-4 text-muted" /> Help wanted: legends missing facts <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/legends/new")} className={itemClass}>
             <Plus className="size-4 text-muted" /> Add a legend <ArrowUpRight className="ml-auto size-4 text-muted" />
