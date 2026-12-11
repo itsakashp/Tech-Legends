@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Layers, Library, Milestone, Moon, Plus, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Layers, Library, Milestone, Moon, Plus, Route, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -135,6 +135,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/compare")} className={itemClass}>
             <Scale className="size-4 text-muted" /> Compare two legends <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/degrees")} className={itemClass}>
+            <Route className="size-4 text-muted" /> Six degrees: how two legends connect <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/legends/new")} className={itemClass}>
             <Plus className="size-4 text-muted" /> Add a legend <ArrowUpRight className="ml-auto size-4 text-muted" />

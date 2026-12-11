@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeftRight, Scale } from "lucide-react";
+import { ArrowLeftRight, Route, Scale } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { pairSlug } from "@/lib/compare";
 import { cn } from "@/lib/cn";
+import { chainSlug } from "@/lib/degrees";
 import type { SearchEntry } from "@/lib/types";
 
 function LegendInput({
@@ -80,8 +81,14 @@ function LegendInput({
   );
 }
 
-/** Two name fields and a Compare button. */
-export function ComparePicker({ initialA, initialB }: { initialA?: string; initialB?: string }) {
+const MODES = {
+  compare: { first: "First legend", second: "Second legend", Icon: Scale, submit: "Compare", href: (a: string, b: string) => `/compare/${pairSlug(a, b)}` },
+  degrees: { first: "From", second: "To", Icon: Route, submit: "Find the chain", href: (a: string, b: string) => `/degrees/${chainSlug(a, b)}` },
+};
+
+/** Two name fields and a button that opens the comparison (or, in "degrees" mode, the chain between them). */
+export function ComparePicker({ initialA, initialB, mode = "compare" }: { initialA?: string; initialB?: string; mode?: keyof typeof MODES }) {
+  const m = MODES[mode];
   const router = useRouter();
   const [index, setIndex] = useState<SearchEntry[]>([]);
   const [a, setA] = useState<SearchEntry | null>(null);
@@ -103,10 +110,10 @@ export function ComparePicker({ initialA, initialB }: { initialA?: string; initi
       className="glass flex flex-col gap-4 rounded-[28px] p-5 sm:flex-row sm:items-end sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
-        if (a && b) router.push(`/compare/${pairSlug(a.slug, b.slug)}`);
+        if (a && b) router.push(m.href(a.slug, b.slug));
       }}
     >
-      <LegendInput label="First legend" index={index} value={a} exclude={b?.slug} onChange={setA} />
+      <LegendInput label={m.first} index={index} value={a} exclude={b?.slug} onChange={setA} />
       <button
         type="button"
         onClick={() => {
@@ -118,9 +125,9 @@ export function ComparePicker({ initialA, initialB }: { initialA?: string; initi
       >
         <ArrowLeftRight className="size-4" />
       </button>
-      <LegendInput label="Second legend" index={index} value={b} exclude={a?.slug} onChange={setB} />
+      <LegendInput label={m.second} index={index} value={b} exclude={a?.slug} onChange={setB} />
       <Button type="submit" size="lg" disabled={!a || !b} className="shrink-0">
-        <Scale /> Compare
+        <m.Icon /> {m.submit}
       </Button>
     </form>
   );
