@@ -11,6 +11,7 @@ import {
   Milestone,
   PencilLine,
   Quote,
+  Route,
   Scale,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -137,6 +138,11 @@ export default async function LegendPage({ params }: Props) {
             <Button asChild variant="secondary">
               <Link href={`/compare?a=${legend.slug}`} aria-label={`Compare ${legend.name} with another legend`}>
                 <Scale /> <span className="hidden sm:inline">Compare</span>
+              </Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href={`/degrees?from=${legend.slug}`} aria-label={`Find the chain from ${legend.name} to another legend`}>
+                <Route /> <span className="hidden sm:inline">Six degrees</span>
               </Link>
             </Button>
           </Reveal>

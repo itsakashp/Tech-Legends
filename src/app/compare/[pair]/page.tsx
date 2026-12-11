@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { compareLives, livesSentence, pairSlug, parsePair, shared } from "@/lib/compare";
 import { getComparison } from "@/lib/compare-queries";
 import { kindInfo } from "@/lib/connections";
+import { chainSlug } from "@/lib/degrees";
 import { eraForYear } from "@/lib/constants";
 import { ageLabel, formatDate, lifespanLabel, yearOf } from "@/lib/format";
 import { portrait } from "@/lib/images/url";
@@ -215,9 +216,14 @@ export default async function ComparePairPage({ params }: Props) {
             ))}
           </p>
         )}
-        <Link href={`/connections?focus=${a.slug}`} className="mt-4 inline-flex text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
-          Explore the connections graph
-        </Link>
+        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link href={`/degrees/${chainSlug(a.slug, b.slug)}`} className="text-muted underline-offset-4 hover:text-fg hover:underline">
+            Find the chain between them
+          </Link>
+          <Link href={`/connections?focus=${a.slug}`} className="text-muted underline-offset-4 hover:text-fg hover:underline">
+            Explore the connections graph
+          </Link>
+        </p>
       </div>
 
       <div className="mt-12">
