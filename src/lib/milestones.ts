@@ -93,3 +93,13 @@ export const MILESTONES: Milestone[] = [
 
 /** Milestones a legend took part in, oldest first. */
 export const milestonesFor = (slug: string) => MILESTONES.filter((m) => m.legends.includes(slug));
+
+export type MilestonePerson = { slug: string; name: string; image: string | null };
+
+/** A milestone with the legends it links to resolved (missing ones dropped). */
+export type ResolvedMilestone = Milestone & { people: MilestonePerson[] };
+
+export function withPeople(milestones: Milestone[], legends: MilestonePerson[]): ResolvedMilestone[] {
+  const people = new Map(legends.map((l) => [l.slug, { slug: l.slug, name: l.name, image: l.image }]));
+  return milestones.map((m) => ({ ...m, people: m.legends.flatMap((slug) => (people.has(slug) ? [people.get(slug)!] : [])) }));
+}

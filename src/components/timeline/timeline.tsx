@@ -10,11 +10,10 @@ import { ERAS, eraForYear } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { lifespanLabel, yearOf } from "@/lib/format";
 import { portrait } from "@/lib/images/url";
-import { MILESTONE_KINDS, type Milestone, type MilestoneKind } from "@/lib/milestones";
+import { MILESTONE_KINDS, type MilestoneKind, type ResolvedMilestone } from "@/lib/milestones";
 import type { TimelineEntry } from "@/lib/types";
 
-/** A milestone with the legends it links to resolved (missing ones dropped). */
-export type TimelineMilestone = Milestone & { people: { slug: string; name: string; image: string | null }[] };
+export type TimelineMilestone = ResolvedMilestone;
 
 type Item =
   | { type: "legend"; key: string; year: number | null; entry: TimelineEntry }
@@ -45,7 +44,7 @@ function mergeItems(entries: TimelineEntry[], milestones: TimelineMilestone[], s
     .map(({ item }) => item);
 }
 
-function MilestoneCard({ milestone, compact }: { milestone: TimelineMilestone; compact?: boolean }) {
+export function MilestoneCard({ milestone, compact }: { milestone: TimelineMilestone; compact?: boolean }) {
   const Icon = KIND_ICON[milestone.kind];
   return (
     <div className={cn("rounded-[24px] border border-dashed border-lime/40 bg-lime/[0.04] backdrop-blur", compact ? "p-4" : "w-[260px] p-5")}>

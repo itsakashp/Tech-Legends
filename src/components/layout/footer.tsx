@@ -27,6 +27,7 @@ export function Footer() {
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted">Explore</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="transition hover:text-lime" href="/legends">All legends</Link></li>
+            <li><Link className="transition hover:text-lime" href="/fields">Browse by field</Link></li>
             <li><Link className="transition hover:text-lime" href="/timeline">Timeline</Link></li>
             <li><Link className="transition hover:text-lime" href="/connections">Connections</Link></li>
             <li><Link className="transition hover:text-lime" href="/collections">Collections</Link></li>

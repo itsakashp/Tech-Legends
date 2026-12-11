@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Library, Moon, Plus, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Layers, Library, Moon, Plus, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -117,6 +117,9 @@ export function CommandPalette({ username }: { username: string | null }) {
         <Command.Group heading="Go to" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-muted">
           <Command.Item onSelect={() => go("/legends")} className={itemClass}>
             <Compass className="size-4 text-muted" /> Explore all legends <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/fields")} className={itemClass}>
+            <Layers className="size-4 text-muted" /> Browse by field <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/timeline")} className={itemClass}>
             <Clock className="size-4 text-muted" /> Timeline <ArrowUpRight className="ml-auto size-4 text-muted" />
