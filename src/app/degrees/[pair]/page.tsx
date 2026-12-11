@@ -40,7 +40,7 @@ function Person({ legend }: { legend: LegendCardData }) {
         {legend.image ? (
           <Image src={portrait(legend.image, "1:1")} alt="" fill sizes="56px" className="object-cover" />
         ) : (
-          <PortraitFallback name={legend.name} className="text-lg" />
+          <PortraitFallback name={legend.name} className="[&_span]:text-lg" />
         )}
       </span>
       <span className="min-w-0">

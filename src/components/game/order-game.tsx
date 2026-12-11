@@ -27,7 +27,7 @@ function Face({ person }: { person: Person }) {
       {person.image ? (
         <Image src={portrait(person.image, "1:1")} alt="" fill sizes="48px" className="object-cover" />
       ) : (
-        <PortraitFallback name={person.name} className="text-sm" />
+        <PortraitFallback name={person.name} className="[&_span]:text-base" />
       )}
     </span>
   );
