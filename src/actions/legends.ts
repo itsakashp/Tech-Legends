@@ -72,6 +72,7 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
     quoteSource: input.quoteSource,
     sourceUrl: input.sourceUrl,
     awards: input.awards.length ? input.awards : undefined,
+    sources: input.sources.length ? input.sources : undefined,
     wikidataId: input.wikidataId,
     // Admins edit photo credits in the form. Everyone else keeps existing credits, plus credits the
     // server wrote for photos imported from Wikimedia Commons.
@@ -93,6 +94,7 @@ export async function saveLegend(_prev: LegendFormState, formData: FormData): Pr
       if (!input[key]) existing.set(key, undefined);
     }
     if (!input.awards.length) existing.set("awards", undefined);
+    if (!input.sources.length) existing.set("sources", undefined);
     if (!existing.slug) existing.slug = await uniqueSlug(input.name, async (s) => Boolean(await Legend.exists({ slug: s })));
     await existing.save();
     await recordEdit(existing._id, user.id, before, trackedFromInput(input), summary);

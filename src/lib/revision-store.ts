@@ -17,6 +17,7 @@ type LegendFields = {
   quote?: string | null;
   quoteSource?: string | null;
   sourceUrl?: string | null;
+  sources?: string[] | null;
 };
 
 const ymd = (d: Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "");
@@ -37,6 +38,7 @@ export function trackedFromDoc(doc: LegendFields): Tracked {
     quote: (doc.quote ?? "").replace(/\r\n?/g, "\n"),
     quoteSource: doc.quoteSource ?? "",
     sourceUrl: doc.sourceUrl ?? "",
+    sources: [...(doc.sources ?? [])],
   };
 }
 
@@ -53,8 +55,8 @@ export function applyTracked(doc: LegendDocument, values: Partial<Tracked>) {
       doc.set("died", value ? new Date(`${value}T00:00:00Z`) : undefined);
     } else if (key === "fields") {
       doc.set("fields", value);
-    } else if (key === "awards") {
-      doc.set("awards", (value as string[]).length ? value : undefined);
+    } else if (key === "awards" || key === "sources") {
+      doc.set(key, (value as string[]).length ? value : undefined);
     } else if (key === "name" || key === "about" || key === "POB") {
       doc.set(key, value);
     } else {

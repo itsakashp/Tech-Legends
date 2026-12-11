@@ -16,6 +16,7 @@ export const TRACKED = [
   { key: "quote", label: "Quote", kind: "long" },
   { key: "quoteSource", label: "Quote source", kind: "text" },
   { key: "sourceUrl", label: "Source link", kind: "text" },
+  { key: "sources", label: "Further sources", kind: "list" },
 ] as const;
 
 export type TrackedKey = (typeof TRACKED)[number]["key"];
@@ -49,6 +50,7 @@ export function trackedFromInput(input: {
   quote?: string;
   quoteSource?: string;
   sourceUrl?: string;
+  sources?: string[];
 }): Tracked {
   return {
     name: input.name,
@@ -62,6 +64,7 @@ export function trackedFromInput(input: {
     quote: input.quote ?? "",
     quoteSource: input.quoteSource ?? "",
     sourceUrl: input.sourceUrl ?? "",
+    sources: input.sources ?? [],
   };
 }
 

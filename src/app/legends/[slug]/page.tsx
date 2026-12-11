@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Award,
   Cake,
-  ExternalLink,
   History,
   Hourglass,
   Library,
@@ -24,16 +23,19 @@ import { Gallery } from "@/components/legends/gallery";
 import { FavoriteButton, OwnerActions, ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
 import { LegendGaps } from "@/components/legends/legend-gaps";
+import { LegendSources } from "@/components/legends/legend-sources";
 import { ParallaxPortrait } from "@/components/legends/legend-hero";
 import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getOpenCitations } from "@/lib/citation-queries";
 import { getCollectionsFor } from "@/lib/collection-queries";
 import { getLegendConnections } from "@/lib/connection-queries";
 import { milestonesFor } from "@/lib/milestones";
 import { getRevisionCounts } from "@/lib/revision-queries";
+import { citationParts, referencesFor } from "@/lib/sources";
 import { breadcrumbList } from "@/lib/structured-data";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
@@ -72,13 +74,15 @@ export default async function LegendPage({ params }: Props) {
     notFound();
   }
   const milestones = milestonesFor(legend.slug);
-  const [{ prev, next }, related, connections, collections, revisions] = await Promise.all([
+  const [{ prev, next }, related, connections, collections, revisions, flags] = await Promise.all([
     getNeighbors(legend.id),
     getRelated(legend, 4),
     getLegendConnections(legend.id, viewer),
     getCollectionsFor(legend.id),
     getRevisionCounts(legend.id),
+    getOpenCitations(legend.id),
   ]);
+  const references = referencesFor(legend.sourceUrl, legend.sources);
   const gaps = gapsOf({
     images: legend.images.length,
     knownFor: legend.knownFor,
@@ -87,6 +91,8 @@ export default async function LegendPage({ params }: Props) {
     POB: legend.POB,
     quote: legend.quote,
     sourceUrl: legend.sourceUrl,
+    sources: legend.sources,
+    openFlags: flags.length,
     connections: connections.groups.reduce((n, g) => n + g.items.length, 0),
   });
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
@@ -260,35 +266,32 @@ export default async function LegendPage({ params }: Props) {
                       : undefined
                   }
                 >
-                  {p}
+                  {citationParts(p, references.length).map((part, j) =>
+                    "ref" in part ? (
+                      <sup key={j}>
+                        <a href={`#source-${part.ref}`} className="font-mono text-xs text-violet no-underline hover:underline" aria-label={`Source ${part.ref}`}>
+                          [{part.ref}]
+                        </a>
+                      </sup>
+                    ) : (
+                      part.text
+                    ),
+                  )}
                 </p>
               ))}
-              {(legend.sourceUrl || legend.wikidataId) && (
-                <p className="flex flex-wrap gap-x-6 gap-y-2">
-                  {legend.sourceUrl && (
-                    <a
-                      href={legend.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
-                    >
-                      Read more at the source <ExternalLink className="size-3.5" />
-                    </a>
-                  )}
-                  {legend.wikidataId && (
-                    <a
-                      href={wikidataUrl(legend.wikidataId)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-muted underline-offset-4 transition hover:text-fg hover:underline"
-                    >
-                      Facts on Wikidata <ExternalLink className="size-3.5" />
-                    </a>
-                  )}
-                </p>
-              )}
             </section>
           </Reveal>
+
+          <LegendSources
+            legendId={legend.id}
+            slug={legend.slug}
+            references={references}
+            wikidataUrl={legend.wikidataId ? wikidataUrl(legend.wikidataId) : null}
+            flags={flags}
+            signedIn={Boolean(viewer)}
+            loginHref={loginHref}
+            canEdit={legend.canModify}
+          />
 
           {milestones.length > 0 && (
             <Reveal>

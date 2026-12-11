@@ -10,6 +10,7 @@ export const GAPS = [
   { id: "birthplace", label: "Birthplace", need: "Birthplace unknown" },
   { id: "quote", label: "Quote", need: "No quote" },
   { id: "source", label: "Source", need: "No source link" },
+  { id: "citations", label: "Citation needed", need: "Claims flagged as needing a source" },
   { id: "connections", label: "Connections", need: "Not connected to anyone yet" },
 ] as const;
 
@@ -23,6 +24,9 @@ export type GapInput = {
   POB: string;
   quote: string;
   sourceUrl: string;
+  sources: string[];
+  /** Open "citation needed" flags. */
+  openFlags: number;
   connections: number;
 };
 
@@ -34,7 +38,8 @@ export function gapsOf(l: GapInput): GapId[] {
     bio: l.about.trim().length < SHORT_BIO_CHARS,
     birthplace: !l.POB.trim(),
     quote: !l.quote.trim(),
-    source: !l.sourceUrl.trim(),
+    source: !l.sourceUrl.trim() && l.sources.length === 0,
+    citations: l.openFlags > 0,
     connections: l.connections === 0,
   };
   return GAPS.map((g) => g.id).filter((id) => missing[id]);
@@ -43,6 +48,7 @@ export function gapsOf(l: GapInput): GapId[] {
 /** Where to fix a gap. Photos aren't part of suggestions, so others share one in the comments instead. */
 export function fixHref(gap: GapId, slug: string, canEdit: boolean) {
   if (gap === "connections") return `/legends/${slug}#connections-heading`;
+  if (gap === "citations") return `/legends/${slug}#sources-heading`;
   if (gap === "photo") return canEdit ? `/legends/${slug}/edit` : `/legends/${slug}#comments-heading`;
   return canEdit ? `/legends/${slug}/edit` : `/legends/${slug}/suggest`;
 }

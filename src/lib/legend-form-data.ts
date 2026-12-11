@@ -22,6 +22,10 @@ export function readLegendForm(formData: FormData) {
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean),
+    sources: String(formData.get("sources") ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
     wikidataId: String(formData.get("wikidataId") ?? ""),
     images,
   };

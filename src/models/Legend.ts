@@ -27,6 +27,8 @@ const LegendSchema = new Schema(
     quote: { type: String, trim: true },
     quoteSource: { type: String, trim: true },
     sourceUrl: { type: String, trim: true },
+    /** Further sources as "Title | https://…" lines (see lib/sources.ts). */
+    sources: { type: [String], default: undefined },
     /** Wikidata item the facts were filled from, e.g. "Q7251". */
     wikidataId: { type: String, trim: true },
     /** Where they were born, from Wikidata (see scripts/birthplaces.ts), for the birthplace map. */
