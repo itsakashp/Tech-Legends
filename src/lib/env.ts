@@ -12,6 +12,8 @@ const schema = z.object({
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.email().optional(),
   MAIL_FROM_NAME: z.string().default("Tech Legends"),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

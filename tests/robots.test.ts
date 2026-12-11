@@ -23,6 +23,7 @@ describe("robots.txt", () => {
     "/admin/collections/women-in-computing/edit",
     "/settings",
     "/reset-password/abc",
+    "/auth/github?next=/legends",
     "/legends/new",
     "/legends/new?wikidata=Q7259",
     "/legends/alan-turing/edit",
