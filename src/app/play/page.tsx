@@ -1,6 +1,7 @@
 import { Gamepad2 } from "lucide-react";
 import type { Metadata } from "next";
 import { DailyGame } from "@/components/game/daily-game";
+import { GamesNav } from "@/components/game/game-parts";
 import { Reveal } from "@/components/motion/primitives";
 import { MAX_GUESSES } from "@/lib/daily-game";
 
@@ -24,6 +25,9 @@ export default function PlayPage() {
           One person who shaped computing, every day. You get {MAX_GUESSES} guesses; each wrong guess or skip sharpens the
           portrait and unlocks another clue.
         </p>
+        <div className="mt-6">
+          <GamesNav current="guess" />
+        </div>
       </Reveal>
       <div className="mt-10">
         <DailyGame />

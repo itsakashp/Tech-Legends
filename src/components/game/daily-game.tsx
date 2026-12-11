@@ -382,7 +382,7 @@ function Result({ day, state }: { day: number; state: GameState }) {
   );
 }
 
-function Countdown() {
+export function Countdown({ label = "Next legend in" }: { label?: string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -396,7 +396,7 @@ function Countdown() {
   const s = Math.floor((left % 60_000) / 1000);
   return (
     <p className="mt-5 flex items-center justify-center gap-2 border-t border-line pt-4 text-sm text-muted">
-      <Flame className="size-4 text-lime" /> Next legend in{" "}
+      <Flame className="size-4 text-lime" /> {label}{" "}
       <span className="font-mono text-fg" suppressHydrationWarning>
         {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
       </span>
