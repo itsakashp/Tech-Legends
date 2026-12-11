@@ -97,6 +97,14 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password").max(128),
 });
 
+export const forgotPasswordSchema = z.object({
+  identifier: z.string().trim().min(1, "Enter your username or email").max(120),
+});
+
+export const resetPasswordSchema = z
+  .object({ password: newPasswordSchema, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don't match" });
+
 export const profileSchema = z.object({
   bio: z.string().trim().max(280, "Keep your bio under 280 characters"),
 });

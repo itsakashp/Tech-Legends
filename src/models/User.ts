@@ -12,6 +12,8 @@ const UserSchema = new Schema(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     bio: { type: String, trim: true, default: "" },
     favorites: [{ type: Schema.Types.ObjectId, ref: "Legend" }],
+    /** Bumped when the password changes, which signs out every other session. */
+    sessionVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

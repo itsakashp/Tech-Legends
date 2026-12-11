@@ -9,6 +9,9 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
+  MAIL_FROM: z.email().optional(),
+  MAIL_FROM_NAME: z.string().default("Tech Legends"),
 });
 
 export type Env = z.infer<typeof schema>;

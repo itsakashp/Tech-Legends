@@ -76,6 +76,8 @@ npm run collections        # dry-run the curated collections in scripts/data/col
 | `NEXT_PUBLIC_SITE_URL` | yes in production | Public URL, used for metadata, sitemap and social images |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes in production | Image uploads |
 | `ADMIN_USERNAMES` | no | Comma-separated usernames with admin rights |
+| `BREVO_API_KEY`, `MAIL_FROM` | no | Send password reset emails through [Brevo](https://www.brevo.com) from a verified sender address. Without them, production hides password reset |
+| `MAIL_FROM_NAME` | no | Sender name on emails (default "Tech Legends") |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | no | `content` value of the Search Console / Bing Webmaster verification meta tags |
 
 ## Project layout

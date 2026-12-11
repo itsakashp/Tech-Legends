@@ -30,7 +30,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   const isEmail = parsed.data.identifier.includes("@");
   const user = await User.findOne(isEmail ? { email: parsed.data.identifier } : { username: parsed.data.identifier })
     .collation({ locale: "en", strength: 2 })
-    .select("+hash +salt +passwordHash username role");
+    .select("+hash +salt +passwordHash username role sessionVersion");
   if (!user) return { ok: false, error: GENERIC_LOGIN_ERROR, values };
 
   const { ok, needsRehash } = await verifyPassword(parsed.data.password, user);
@@ -40,7 +40,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   if (adminUsernames().has(user.username) && user.role !== "admin") user.role = "admin";
   if (user.isModified()) await user.save();
 
-  await startSession(String(user._id));
+  await startSession(String(user._id), user.sessionVersion ?? 0);
   redirect(safeNext(formData.get("next")));
 }
 

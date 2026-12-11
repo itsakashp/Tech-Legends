@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   saved: "Legend saved. Thanks for contributing!",
   deleted: "Legend deleted.",
   welcome: "Welcome to Tech Legends! You're signed in.",
+  reset: "Your password has been changed and you're signed in.",
 };
 
 /** Turns one-shot query flags (?saved=1) into toasts, then removes them from the URL. */
