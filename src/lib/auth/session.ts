@@ -6,7 +6,8 @@ import { env } from "@/lib/env";
 import { dbConnect, isObjectId } from "@/lib/db";
 import { User } from "@/models/User";
 
-export type SessionData = { userId: string };
+/** `v` must match the user's `sessionVersion`; older sessions are treated as signed out. */
+export type SessionData = { userId: string; v?: number };
 
 export type CurrentUser = {
   id: string;
@@ -39,14 +40,15 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const userId = session.userId;
   if (!userId || !isObjectId(userId)) return null;
   await dbConnect();
-  const user = await User.findById(userId).select("username role").lean();
-  if (!user) return null;
+  const user = await User.findById(userId).select("username role sessionVersion").lean();
+  if (!user || (user.sessionVersion ?? 0) !== (session.v ?? 0)) return null;
   return { id: String(user._id), username: user.username, role: user.role === "admin" ? "admin" : "user" };
 });
 
-export async function startSession(userId: string) {
+export async function startSession(userId: string, version = 0) {
   const session = await getSession();
   session.userId = userId;
+  session.v = version;
   await session.save();
 }
 

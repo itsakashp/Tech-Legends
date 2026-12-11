@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, startSession } from "@/lib/auth/session";
 import { dbConnect } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
 import type { ActionResult } from "@/lib/types";
@@ -40,6 +40,8 @@ export async function changePassword(_prev: ActionResult, formData: FormData): P
   doc.passwordHash = await hashPassword(parsed.data.next);
   doc.set("hash", undefined);
   doc.set("salt", undefined);
+  doc.sessionVersion = (doc.sessionVersion ?? 0) + 1;
   await doc.save();
-  return { ok: true, message: "Password updated." };
+  await startSession(user.id, doc.sessionVersion);
+  return { ok: true, message: "Password updated. Any other devices have been signed out." };
 }
