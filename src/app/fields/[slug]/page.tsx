@@ -95,7 +95,7 @@ export default async function FieldPage({ params }: Props) {
           <SectionTitle note={`${page.milestones.length} moments, oldest first`}>Milestones by these legends</SectionTitle>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {page.milestones.map((m) => (
-              <MilestoneCard key={`${m.year}-${m.title}`} milestone={m} compact />
+              <MilestoneCard key={m.slug} milestone={m} compact />
             ))}
           </div>
         </>

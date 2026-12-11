@@ -3,6 +3,7 @@ import { getBirthdayCalendar } from "@/lib/birthday-queries";
 import { listCollections } from "@/lib/collection-queries";
 import { monthDaySlug } from "@/lib/birthdays";
 import { getFieldSummaries } from "@/lib/field-queries";
+import { MILESTONES } from "@/lib/milestones";
 import { siteUrl } from "@/lib/env";
 import { getTimeline } from "@/lib/queries";
 
@@ -22,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/legends`, changeFrequency: "daily", priority: 0.9 },
     { url: `${base}/contributors`, changeFrequency: "daily", priority: 0.5 },
     { url: `${base}/timeline`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/milestones`, changeFrequency: "monthly", priority: 0.6 },
+    ...MILESTONES.map((m) => ({ url: `${base}/milestones/${m.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${base}/fields`, changeFrequency: "weekly", priority: 0.7 },
     ...fields.filter((f) => f.count > 0).map((f) => ({ url: `${base}/fields/${f.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${base}/widgets`, changeFrequency: "monthly", priority: 0.4 },
