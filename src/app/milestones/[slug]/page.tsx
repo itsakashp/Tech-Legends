@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
@@ -11,6 +12,7 @@ import { eraForYear } from "@/lib/constants";
 import { siteUrl } from "@/lib/env";
 import { getMilestone, MILESTONE_KINDS, milestoneContext, withPeople, type Milestone } from "@/lib/milestones";
 import { getTimeline } from "@/lib/queries";
+import { breadcrumbList } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -53,6 +55,12 @@ export default async function MilestonePage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-5xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <JsonLd
+        data={breadcrumbList(siteUrl(), [
+          { name: "Milestones", path: "/milestones" },
+          { name: milestone.title, path: `/milestones/${milestone.slug}` },
+        ])}
+      />
       <Link href="/milestones" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-fg">
         <ArrowLeft className="size-4" /> All milestones
       </Link>

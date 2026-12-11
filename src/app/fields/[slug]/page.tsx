@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CollectionCard } from "@/components/collections/collection-card";
+import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
@@ -13,6 +14,7 @@ import { Tag } from "@/components/ui/chip";
 import { siteUrl } from "@/lib/env";
 import { getFieldPage } from "@/lib/field-queries";
 import { fieldSlug } from "@/lib/fields";
+import { breadcrumbList, itemList } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,6 +45,20 @@ export default async function FieldPage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <JsonLd
+        data={[
+          itemList(siteUrl(), {
+            name: `${page.field} legends`,
+            description: page.blurb,
+            path: `/fields/${page.slug}`,
+            items: page.legends.map((l) => ({ name: l.name, path: `/legends/${l.slug}` })),
+          }),
+          breadcrumbList(siteUrl(), [
+            { name: "Fields", path: "/fields" },
+            { name: page.field, path: `/fields/${page.slug}` },
+          ]),
+        ]}
+      />
       <Link href="/fields" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-fg">
         <ArrowLeft className="size-4" /> All fields
       </Link>

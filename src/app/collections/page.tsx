@@ -2,10 +2,13 @@ import { Library } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CollectionCard } from "@/components/collections/collection-card";
+import { JsonLd } from "@/components/json-ld";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listCollections } from "@/lib/collection-queries";
+import { siteUrl } from "@/lib/env";
+import { itemList } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -17,6 +20,13 @@ export default async function CollectionsPage() {
   const [collections, user] = await Promise.all([listCollections(), getCurrentUser()]);
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <JsonLd
+        data={itemList(siteUrl(), {
+          name: "Collections",
+          path: "/collections",
+          items: collections.map((c) => ({ name: c.title, path: `/collections/${c.slug}` })),
+        })}
+      />
       <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-lime">

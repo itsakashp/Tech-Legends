@@ -1,12 +1,15 @@
 import { Milestone as MilestoneIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { Reveal } from "@/components/motion/primitives";
 import { MilestoneCard } from "@/components/timeline/timeline";
 import { cn } from "@/lib/cn";
 import { ERAS, eraForYear } from "@/lib/constants";
+import { siteUrl } from "@/lib/env";
 import { MILESTONE_KINDS, MILESTONES, withPeople, type MilestoneKind } from "@/lib/milestones";
 import { getTimeline } from "@/lib/queries";
+import { itemList } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Milestones",
@@ -29,6 +32,13 @@ export default async function MilestonesPage({ searchParams }: Props) {
 
   return (
     <section className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pt-32">
+      <JsonLd
+        data={itemList(siteUrl(), {
+          name: kind ? `${MILESTONE_KINDS[kind]} milestones` : "Milestones",
+          path: kind ? `/milestones?kind=${kind}` : "/milestones",
+          items: milestones.map((m) => ({ name: m.title, path: `/milestones/${m.slug}` })),
+        })}
+      />
       <Reveal>
         <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-lime">
           <MilestoneIcon className="size-4" /> {MILESTONES.length} milestones

@@ -17,6 +17,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Comments } from "@/components/comments/comments";
+import { JsonLd } from "@/components/json-ld";
 import { LegendConnections } from "@/components/connections/legend-connections";
 import { Gallery } from "@/components/legends/gallery";
 import { FavoriteButton, OwnerActions, ShareButton } from "@/components/legends/legend-actions";
@@ -31,6 +32,7 @@ import { getCollectionsFor } from "@/lib/collection-queries";
 import { getLegendConnections } from "@/lib/connection-queries";
 import { milestonesFor } from "@/lib/milestones";
 import { getRevisionCounts } from "@/lib/revision-queries";
+import { breadcrumbList } from "@/lib/structured-data";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { fieldSlug } from "@/lib/fields";
@@ -96,9 +98,14 @@ export default async function LegendPage({ params }: Props) {
   return (
     <article className="pb-10">
       <ScrollProgress />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      <JsonLd
+        data={[
+          jsonLd,
+          breadcrumbList(siteUrl(), [
+            { name: "Legends", path: "/legends" },
+            { name: legend.name, path: `/legends/${legend.slug}` },
+          ]),
+        ]}
       />
 
       <header className="mx-auto grid max-w-7xl gap-10 px-5 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
