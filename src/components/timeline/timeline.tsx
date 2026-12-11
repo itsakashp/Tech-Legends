@@ -69,7 +69,7 @@ export function MilestoneCard({ milestone, compact }: { milestone: TimelineMiles
   );
 }
 
-const ERA_COLORS: Record<string, string> = {
+export const ERA_COLORS: Record<string, string> = {
   pioneers: "#f0abfc",
   foundations: "#a77be6",
   mainframe: "#6d8bff",

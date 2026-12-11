@@ -237,6 +237,7 @@ export const getStats = cache(async (): Promise<Stats> => {
 
 type DetailDoc = {
   _id: Types.ObjectId;
+  birthCoords?: { lat?: number; lng?: number };
   name: string;
   slug?: string;
   DOB?: string;
@@ -316,6 +317,7 @@ export async function getLegendDetail(param: string, viewer: CurrentUser | null)
     quoteSource: doc.quoteSource || "",
     sourceUrl: doc.sourceUrl || "",
     wikidataId: doc.wikidataId || "",
+    onMap: typeof doc.birthCoords?.lat === "number",
     awards: doc.awards ?? [],
     images: (doc.images ?? []).map(({ url, filename, credit, creditUrl }) => ({
       url,

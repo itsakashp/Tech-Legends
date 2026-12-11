@@ -23,6 +23,7 @@ export function Footer() {
             <li><Link className="transition hover:text-lime" href="/fields">Browse by field</Link></li>
             <li><Link className="transition hover:text-lime" href="/timeline">Timeline</Link></li>
             <li><Link className="transition hover:text-lime" href="/milestones">Milestones</Link></li>
+            <li><Link className="transition hover:text-lime" href="/map">Birthplace map</Link></li>
             <li><Link className="transition hover:text-lime" href="/connections">Connections</Link></li>
             <li><Link className="transition hover:text-lime" href="/collections">Collections</Link></li>
             <li><Link className="transition hover:text-lime" href="/compare">Compare legends</Link></li>
