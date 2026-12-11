@@ -1,4 +1,4 @@
-import { ArrowBigUp, BadgeCheck, MessageCircle, PencilLine, ShieldCheck, Sparkles, Trophy, Waypoints, type LucideIcon } from "lucide-react";
+import { ArrowBigUp, BadgeCheck, MessageCircle, PencilLine, Puzzle, ShieldCheck, Sparkles, Trophy, Waypoints, type LucideIcon } from "lucide-react";
 import type { BadgeIcon, BadgeProgress } from "@/lib/badges";
 import { cn } from "@/lib/cn";
 
@@ -11,6 +11,7 @@ const ICONS: Record<BadgeIcon, LucideIcon> = {
   waypoints: Waypoints,
   message: MessageCircle,
   upvote: ArrowBigUp,
+  puzzle: Puzzle,
 };
 
 export function BadgeMark({ icon, earned = true, size = "md" }: { icon: BadgeIcon; earned?: boolean; size?: "sm" | "md" }) {

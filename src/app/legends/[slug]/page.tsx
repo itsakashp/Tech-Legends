@@ -23,6 +23,7 @@ import { LegendConnections } from "@/components/connections/legend-connections";
 import { Gallery } from "@/components/legends/gallery";
 import { FavoriteButton, OwnerActions, ShareButton } from "@/components/legends/legend-actions";
 import { LegendCard } from "@/components/legends/legend-card";
+import { LegendGaps } from "@/components/legends/legend-gaps";
 import { ParallaxPortrait } from "@/components/legends/legend-hero";
 import { Reveal, ScrollProgress, SplitText, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { Avatar } from "@/components/ui/avatar";
@@ -37,6 +38,7 @@ import { breadcrumbList } from "@/lib/structured-data";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
 import { fieldSlug } from "@/lib/fields";
+import { gapsOf } from "@/lib/help-wanted";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
 import { findLegendRef, findMovedLegend, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
 import { wikidataUrl } from "@/lib/wikidata";
@@ -77,6 +79,16 @@ export default async function LegendPage({ params }: Props) {
     getCollectionsFor(legend.id),
     getRevisionCounts(legend.id),
   ]);
+  const gaps = gapsOf({
+    images: legend.images.length,
+    knownFor: legend.knownFor,
+    fields: legend.fields,
+    about: legend.about,
+    POB: legend.POB,
+    quote: legend.quote,
+    sourceUrl: legend.sourceUrl,
+    connections: connections.groups.reduce((n, g) => n + g.items.length, 0),
+  });
   const paragraphs = legend.about.split(/\n{2,}|\r\n\r\n/).map((p) => p.trim()).filter(Boolean);
   const age = ageLabel(legend.born, legend.died);
   const loginHref = `/login?next=${encodeURIComponent(`/legends/${legend.slug}`)}`;
@@ -319,6 +331,8 @@ export default async function LegendPage({ params }: Props) {
               loginHref={loginHref}
             />
           </Reveal>
+
+          <LegendGaps slug={legend.slug} gaps={gaps} canEdit={legend.canModify} />
 
           <Comments legendId={legend.id} initial={legend.comments} viewer={viewer?.username ?? null} loginHref={loginHref} />
         </div>
