@@ -122,7 +122,7 @@ export function BirthMap({ width, height, outline, regions, points, focus }: Pro
                       {p.image ? (
                         <Image src={portrait(p.image, "1:1")} alt="" fill sizes="40px" className="object-cover" />
                       ) : (
-                        <PortraitFallback name={p.name} className="text-xs" />
+                        <PortraitFallback name={p.name} className="[&_span]:text-sm" />
                       )}
                     </span>
                     <span className="min-w-0">
