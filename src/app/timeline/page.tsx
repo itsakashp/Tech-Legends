@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/motion/primitives";
 import { EraLegend, Timeline, type TimelineMilestone } from "@/components/timeline/timeline";
-import { MILESTONES } from "@/lib/milestones";
+import { MILESTONES, withPeople } from "@/lib/milestones";
 import { getTimelineEntries } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -12,11 +12,7 @@ export const metadata: Metadata = {
 export default async function TimelinePage() {
   const all = await getTimelineEntries();
   const entries = all.filter((e) => e.born);
-  const people = new Map(all.map((e) => [e.slug, { slug: e.slug, name: e.name, image: e.image }]));
-  const milestones: TimelineMilestone[] = MILESTONES.map((m) => ({
-    ...m,
-    people: m.legends.flatMap((slug) => (people.has(slug) ? [people.get(slug)!] : [])),
-  }));
+  const milestones: TimelineMilestone[] = withPeople(MILESTONES, all);
   const first = entries[0]?.born ? new Date(entries[0].born).getUTCFullYear() : null;
   const last = entries.at(-1)?.born ? new Date(entries.at(-1)!.born!).getUTCFullYear() : null;
 

@@ -64,3 +64,14 @@ export async function getCollectionsFor(legendId: string) {
   const rows = await allCollections();
   return rows.filter((r) => r.items?.some((i) => String(i.legend) === legendId)).map((r) => ({ slug: r.slug, title: r.title }));
 }
+
+/** Collections that share at least `min` legends with a set, most shared first. */
+export async function collectionsFeaturing(legendIds: Set<string>, min = 2, limit = 3): Promise<CollectionSummary[]> {
+  const [rows, summaries] = await Promise.all([allCollections(), listCollections()]);
+  return rows
+    .map((r, i) => ({ summary: summaries[i]!, shared: (r.items ?? []).filter((item) => legendIds.has(String(item.legend))).length }))
+    .filter((c) => c.shared >= min)
+    .sort((a, b) => b.shared - a.shared)
+    .slice(0, limit)
+    .map((c) => c.summary);
+}

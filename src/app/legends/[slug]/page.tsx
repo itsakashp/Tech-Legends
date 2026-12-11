@@ -33,6 +33,7 @@ import { milestonesFor } from "@/lib/milestones";
 import { getRevisionCounts } from "@/lib/revision-queries";
 import { isObjectId } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
+import { fieldSlug } from "@/lib/fields";
 import { ageLabel, formatDate, lifespanLabel, timeAgo } from "@/lib/format";
 import { findLegendRef, findMovedLegend, getLegendDetail, getNeighbors, getRelated } from "@/lib/queries";
 import { wikidataUrl } from "@/lib/wikidata";
@@ -181,7 +182,7 @@ export default async function LegendPage({ params }: Props) {
           {legend.fields.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {legend.fields.map((f) => (
-                <Link key={f} href={`/legends?field=${encodeURIComponent(f)}`}>
+                <Link key={f} href={`/fields/${fieldSlug(f)}`}>
                   <Tag className="transition hover:border-violet/60 hover:text-fg">{f}</Tag>
                 </Link>
               ))}
