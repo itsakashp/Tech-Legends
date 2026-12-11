@@ -10,6 +10,7 @@ import { ERAS, eraForYear } from "@/lib/constants";
 import { lifespanLabel, yearOf } from "@/lib/format";
 import { portrait } from "@/lib/images/url";
 import type { LegendCardData, Stats } from "@/lib/types";
+import { fieldSlug } from "@/lib/fields";
 import { CircuitDivider } from "./circuit-divider";
 
 export function SectionHeading({ eyebrow, title, action }: { eyebrow: string; title: ReactNode; action?: ReactNode }) {
@@ -209,7 +210,7 @@ export function FieldsCloud({ fields }: { fields: { name: string; count: number 
         <p className="font-mono text-xs uppercase tracking-[0.25em] text-lime">Browse by field</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           {fields.map((f) => (
-            <Link key={f.name} href={`/legends?field=${encodeURIComponent(f.name)}`}>
+            <Link key={f.name} href={`/fields/${fieldSlug(f.name)}`}>
               <Tag className="h-10 px-4 text-xs transition hover:border-violet/60 hover:text-fg">
                 {f.name}
                 <span className="ml-2 text-lime">{f.count}</span>
