@@ -29,6 +29,8 @@ const LegendSchema = new Schema(
     sourceUrl: { type: String, trim: true },
     /** Wikidata item the facts were filled from, e.g. "Q7251". */
     wikidataId: { type: String, trim: true },
+    /** Where they were born, from Wikidata (see scripts/birthplaces.ts), for the birthplace map. */
+    birthCoords: { type: new Schema({ lat: Number, lng: Number }, { _id: false }), default: undefined },
     /** Notable honours, best known first. */
     awards: { type: [String], default: undefined },
     images: { type: [ImageSchema], default: [] },

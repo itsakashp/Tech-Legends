@@ -169,6 +169,11 @@ export default async function LegendPage({ params }: Props) {
                   <MapPin className="size-4 text-lime" /> Birthplace
                 </p>
                 <p className="mt-2 font-medium">{legend.POB}</p>
+                {legend.onMap && (
+                  <Link href={`/map?focus=${legend.slug}`} className="mt-1 inline-flex text-sm text-muted underline-offset-4 hover:text-fg hover:underline">
+                    See it on the map
+                  </Link>
+                )}
               </StaggerItem>
             )}
             {legend.awards.length > 0 && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { ArrowDownUp, ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Layers, Library, Milestone, Moon, Plus, Quote, Route, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, BookOpen, Clock, Compass, Gamepad2, Globe2, Layers, Library, Milestone, Moon, Plus, Quote, Route, Scale, Search, Sun, UserRound, Waypoints } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -123,6 +123,9 @@ export function CommandPalette({ username }: { username: string | null }) {
           </Command.Item>
           <Command.Item onSelect={() => go("/timeline")} className={itemClass}>
             <Clock className="size-4 text-muted" /> Timeline <ArrowUpRight className="ml-auto size-4 text-muted" />
+          </Command.Item>
+          <Command.Item onSelect={() => go("/map")} className={itemClass}>
+            <Globe2 className="size-4 text-muted" /> Birthplace map <ArrowUpRight className="ml-auto size-4 text-muted" />
           </Command.Item>
           <Command.Item onSelect={() => go("/milestones")} className={itemClass}>
             <Milestone className="size-4 text-muted" /> Milestones <ArrowUpRight className="ml-auto size-4 text-muted" />
