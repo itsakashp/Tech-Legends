@@ -268,10 +268,12 @@ export default async function LegendPage({ params }: Props) {
                 </h2>
                 <ol className="relative space-y-4 border-l border-line pl-6">
                   {milestones.map((m) => (
-                    <li key={`${m.year}-${m.title}`} className="relative">
+                    <li key={m.slug} className="relative">
                       <span className="absolute -left-[31px] top-1.5 size-2.5 rotate-45 bg-lime" aria-hidden />
                       <p className="font-mono text-sm text-lime">{m.year}</p>
-                      <p className="font-medium">{m.title}</p>
+                      <Link href={`/milestones/${m.slug}`} className="font-medium underline-offset-4 hover:text-lime hover:underline">
+                        {m.title}
+                      </Link>
                       <p className="text-sm text-muted">{m.detail}</p>
                     </li>
                   ))}

@@ -1,16 +1,16 @@
 "use client";
 
-import { Building2, Code, Cpu, FileText, MonitorCog, Sparkles, type LucideIcon } from "lucide-react";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { PortraitFallback } from "@/components/legends/legend-card";
+import { MILESTONE_ICONS } from "@/components/timeline/milestone-icons";
 import { ERAS, eraForYear } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { lifespanLabel, yearOf } from "@/lib/format";
 import { portrait } from "@/lib/images/url";
-import { MILESTONE_KINDS, type MilestoneKind, type ResolvedMilestone } from "@/lib/milestones";
+import { MILESTONE_KINDS, type ResolvedMilestone } from "@/lib/milestones";
 import type { TimelineEntry } from "@/lib/types";
 
 export type TimelineMilestone = ResolvedMilestone;
@@ -20,15 +20,6 @@ type Item =
   | { type: "milestone"; key: string; year: number; milestone: TimelineMilestone };
 
 type Show = "all" | "births" | "milestones";
-
-const KIND_ICON: Record<MilestoneKind, LucideIcon> = {
-  machine: Cpu,
-  paper: FileText,
-  language: Code,
-  software: MonitorCog,
-  company: Building2,
-  moment: Sparkles,
-};
 
 /** Births and milestones in year order; in the same year, births come first. */
 function mergeItems(entries: TimelineEntry[], milestones: TimelineMilestone[], show: Show): Item[] {
@@ -45,14 +36,18 @@ function mergeItems(entries: TimelineEntry[], milestones: TimelineMilestone[], s
 }
 
 export function MilestoneCard({ milestone, compact }: { milestone: TimelineMilestone; compact?: boolean }) {
-  const Icon = KIND_ICON[milestone.kind];
+  const Icon = MILESTONE_ICONS[milestone.kind];
   return (
     <div className={cn("rounded-[24px] border border-dashed border-lime/40 bg-lime/[0.04] backdrop-blur", compact ? "p-4" : "w-[260px] p-5")}>
       <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-lime">
         <Icon className="size-3.5" /> {MILESTONE_KINDS[milestone.kind]}
         {compact && <span className="text-muted">· {milestone.year}</span>}
       </p>
-      <h3 className="mt-2 font-display text-lg font-semibold leading-snug">{milestone.title}</h3>
+      <h3 className="mt-2 font-display text-lg font-semibold leading-snug">
+        <Link href={`/milestones/${milestone.slug}`} className="underline-offset-4 transition hover:text-lime hover:underline">
+          {milestone.title}
+        </Link>
+      </h3>
       <p className="mt-1.5 line-clamp-3 text-sm text-muted">{milestone.detail}</p>
       {milestone.people.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
