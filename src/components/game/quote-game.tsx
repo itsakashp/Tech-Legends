@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { playQuotes, type QuoteGameState } from "@/actions/games";
+import { celebrate } from "@/components/motion/confetti";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { localDayNumber } from "@/lib/daily-game";
@@ -45,6 +46,13 @@ export function QuoteGame() {
       setState(res.state);
       setReveal(picks.length - 1);
     });
+  }
+
+  /** Moves on from a revealed answer; a strong final score gets confetti. */
+  function finishReveal(current: QuoteGameState) {
+    const last = current.done && reveal === current.rounds.length - 1;
+    if (last && current.results.filter((r) => r.correct).length >= current.rounds.length - 1) celebrate();
+    setReveal(null);
   }
 
   if (error) return <p className="glass rounded-3xl p-6 text-muted">{error}</p>;
@@ -87,7 +95,7 @@ export function QuoteGame() {
                 "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left font-medium transition",
                 !result && "border-line hover:border-violet/60 hover:bg-surface-2 disabled:opacity-60",
                 isAnswer && "border-lime bg-lime/15",
-                isWrongPick && "border-danger/60 bg-danger/10",
+                isWrongPick && "animate-shake border-danger/60 bg-danger/10",
                 result && !isAnswer && !isWrongPick && "border-line opacity-50",
               )}
             >
@@ -113,7 +121,7 @@ export function QuoteGame() {
               </>
             )}
           </p>
-          <Button type="button" onClick={() => setReveal(null)} autoFocus>
+          <Button type="button" onClick={() => finishReveal(state)} autoFocus>
             {state.done && reveal === state.rounds.length - 1 ? "See your score" : "Next quote"} <ArrowRight />
           </Button>
         </div>

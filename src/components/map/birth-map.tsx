@@ -70,7 +70,7 @@ export function BirthMap({ width, height, outline, regions, points, focus }: Pro
           <path d={outline.sphere} className="fill-surface/50 stroke-line" strokeWidth={1} />
           <path d={outline.land} className="fill-surface-2 stroke-line" strokeWidth={(0.6 * box.w) / width} />
         </svg>
-        {clusters.map((c) => {
+        {clusters.map((c, i) => {
           const lead = c.items[0]!;
           const isActive = c === current;
           const label =
@@ -88,13 +88,15 @@ export function BirthMap({ width, height, outline, regions, points, focus }: Pro
               className="group absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center outline-none"
               style={{ left: `${((c.x - box.x) / box.w) * 100}%`, top: `${((c.y - box.y) / box.h) * 100}%` }}
             >
+              {isActive && <span aria-hidden className="absolute inset-0 m-auto size-5 animate-pin-pulse rounded-full border-2 border-lime" />}
               <span
                 className={cn(
-                  "grid place-items-center rounded-full border border-bg font-mono text-[10px] font-bold text-bg shadow-[0_0_12px_rgba(0,0,0,0.5)] transition group-hover:scale-125 group-focus-visible:ring-2 group-focus-visible:ring-lime",
+                  "grid animate-pin-in place-items-center rounded-full border border-bg font-mono text-[10px] font-bold text-bg shadow-[0_0_12px_rgba(0,0,0,0.5)] transition group-hover:scale-125 group-focus-visible:ring-2 group-focus-visible:ring-lime",
                   c.items.length > 1 ? "size-5 bg-violet" : "size-3",
                   isActive && "scale-125 ring-2 ring-lime",
                 )}
-                style={c.items.length > 1 ? undefined : { background: ERA_COLORS[lead.era] }}
+                // Pins pop in one after another, quickly enough not to hold anyone up.
+                style={{ animationDelay: `${Math.min(i * 10, 600)}ms`, ...(c.items.length > 1 ? {} : { background: ERA_COLORS[lead.era] }) }}
               >
                 {c.items.length > 1 ? c.items.length : null}
               </span>
@@ -105,7 +107,7 @@ export function BirthMap({ width, height, outline, regions, points, focus }: Pro
 
       <div aria-live="polite" className="mt-4 min-h-24">
         {current ? (
-          <div className="glass rounded-3xl p-4">
+          <div key={current.items[0]!.slug} className="glass animate-rise-in rounded-3xl p-4">
             <div className="mb-2 flex items-center justify-between gap-3">
               <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted">
                 <MapPin className="size-4 text-lime" /> {current.items.length === 1 ? "Born here" : `${current.items.length} born around here`}

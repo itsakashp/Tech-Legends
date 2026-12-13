@@ -37,7 +37,7 @@ export function TopBar({ user }: { user: CurrentUser | null }) {
     <motion.header
       animate={{ y: hidden ? "-110%" : 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5"
+      className="vt-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5"
     >
       <div
         className={cn(

@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } fro
 import { toast } from "sonner";
 import { playOrder, type OrderGameState } from "@/actions/games";
 import { PortraitFallback } from "@/components/legends/legend-card";
+import { celebrate } from "@/components/motion/confetti";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { localDayNumber } from "@/lib/daily-game";
@@ -96,8 +97,10 @@ export function OrderGame() {
     startTransition(async () => {
       const res = await playOrder(day, order);
       if (!res.ok) return void toast.error(res.error);
-      saveDay<Saved>(KEY, day, { guess: order, score: res.state.result!.marks.filter(Boolean).length });
+      const marks = res.state.result!.marks;
+      saveDay<Saved>(KEY, day, { guess: order, score: marks.filter(Boolean).length });
       setState(res.state);
+      if (marks.every(Boolean)) celebrate();
     });
   }
 

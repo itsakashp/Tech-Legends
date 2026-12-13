@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { playDaily, type GameState } from "@/actions/daily-game";
+import { celebrate } from "@/components/motion/confetti";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { gameStats, localDayNumber, MAX_GUESSES, shareText, type GuessResult, type PlayedDay } from "@/lib/daily-game";
@@ -80,7 +81,10 @@ export function DailyGame() {
       setGuesses(next);
       setState(res.state);
       save(day, next, res.state.status === "playing" ? undefined : res.state.status);
-      if (res.state.status === "won") toast.success("You got it!");
+      if (res.state.status === "won") {
+        toast.success("You got it!");
+        celebrate();
+      }
       else if (res.state.results.at(-1) === "miss") toast(`Not ${names.get(slug) ?? "them"}. Here's another clue.`);
     });
   }

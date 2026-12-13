@@ -72,6 +72,27 @@
   --animate-float: float 7s ease-in-out infinite;
   --animate-glitch-1: glitch-1 2.6s infinite steps(1);
   --animate-glitch-2: glitch-2 3.1s infinite steps(1);
+  --animate-shake: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-pin-in: pin-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-pin-pulse: pin-pulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-rise-in: rise-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+@keyframes pin-in {
+  from { transform: scale(0); opacity: 0; }
+}
+@keyframes pin-pulse {
+  from { transform: scale(0.5); opacity: 0.9; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 @keyframes marquee {
@@ -232,6 +253,128 @@ html.lenis body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Cursor glow on glass cards. SpotlightTracker sets --sx/--sy on the card under the mouse. */
+@layer components {
+  a.glass,
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  a.glass::after,
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(360px circle at var(--sx, 50%) var(--sy, 50%), color-mix(in oklab, var(--violet) 18%, transparent), transparent 60%);
+  }
+  a.glass:hover::after,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Page transitions, driven by React's <ViewTransition> (components/motion/page-transition.tsx). */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+}
+::view-transition-new(.page) {
+  animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both vt-page-in;
+}
+/* Earlier/later links slide in the direction of travel. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation: 200ms cubic-bezier(0.4, 0, 1, 1) both vt-slide-out;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both vt-slide-in;
+}
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --vt-x: -56px;
+}
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --vt-x: 56px;
+}
+/* A legend's portrait flies from its card into the page hero. */
+::view-transition-group(.morph) {
+  z-index: 50;
+  overflow: clip;
+  border-radius: 28px;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation: 480ms both vt-via-blur;
+}
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+}
+/* A portrait whose partner is off screen just leaves or arrives with the rest of the page. */
+::view-transition-old(.morph):only-child {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+}
+::view-transition-new(.morph):only-child {
+  animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both vt-page-in;
+}
+/* The bars stay put while the page changes underneath them. */
+.vt-header {
+  view-transition-name: site-header;
+}
+.vt-bottom-nav {
+  view-transition-name: bottom-nav;
+}
+::view-transition-group(site-header),
+::view-transition-group(bottom-nav) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-old(bottom-nav) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+/* Theme switch: the new theme spreads from the toggle as a circle (see theme-toggle.tsx). */
+html.theme-switch .vt-header,
+html.theme-switch .vt-bottom-nav {
+  view-transition-name: none;
+}
+html.theme-switch::view-transition-old(root),
+html.theme-switch::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes vt-page-out {
+  to { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(4px); }
+}
+@keyframes vt-page-in {
+  from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+}
+@keyframes vt-slide-out {
+  to { opacity: 0; translate: var(--vt-x) 0; }
+}
+@keyframes vt-slide-in {
+  from { opacity: 0; translate: var(--vt-x) 0; }
+}
+@keyframes vt-via-blur {
+  40% { filter: blur(3px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -240,5 +383,12 @@ html.lenis body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
