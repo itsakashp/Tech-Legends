@@ -75,7 +75,7 @@ export default async function CollectionPage({ params }: Props) {
               <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
               {item.note && <span className="text-fg/80">{item.note}</span>}
             </p>
-            <LegendCard legend={item.legend} priority={i < 4} />
+            <LegendCard legend={item.legend} priority={i < 4} morph />
           </StaggerItem>
         ))}
       </Stagger>

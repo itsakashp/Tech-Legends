@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown, Clock } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { RotatingWords, SplitText } from "@/components/motion/primitives";
+import { Magnetic, RotatingWords, SplitText } from "@/components/motion/primitives";
 import { Constellation, type ConstellationNode } from "./constellation";
 
 const DEEDS = [
@@ -58,16 +58,20 @@ export function Hero({ nodes, count }: { nodes: ConstellationNode[]; count: numb
           transition={{ duration: 0.8, delay: 1.1 }}
           className="pointer-events-auto mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
         >
-          <Button asChild size="lg" className="w-full sm:w-auto">
-            <Link href="/legends">
-              Explore the legends <ArrowRight />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
-            <Link href="/timeline">
-              <Clock /> Walk the timeline
-            </Link>
-          </Button>
+          <Magnetic className="w-full sm:w-auto">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href="/legends">
+                Explore the legends <ArrowRight />
+              </Link>
+            </Button>
+          </Magnetic>
+          <Magnetic className="w-full sm:w-auto">
+            <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+              <Link href="/timeline">
+                <Clock /> Walk the timeline
+              </Link>
+            </Button>
+          </Magnetic>
         </motion.div>
       </div>
 

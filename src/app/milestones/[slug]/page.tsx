@@ -30,6 +30,7 @@ function StepLink({ milestone, direction }: { milestone: Milestone; direction: "
   return (
     <Link
       href={`/milestones/${milestone.slug}`}
+      transitionTypes={[direction === "next" ? "nav-forward" : "nav-back"]}
       className={`glass group flex flex-1 items-center gap-3 rounded-[22px] p-4 transition hover:border-violet/50 ${direction === "next" ? "justify-end text-right" : ""}`}
     >
       {direction === "prev" && <ArrowLeft className="size-4 shrink-0 text-muted transition group-hover:text-fg" />}
@@ -97,7 +98,7 @@ export default async function MilestonePage({ params }: Props) {
           <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {people.map((legend, i) => (
               <StaggerItem key={legend.id}>
-                <LegendCard legend={legend} priority={i < 3} />
+                <LegendCard legend={legend} priority={i < 3} morph />
               </StaggerItem>
             ))}
           </Stagger>

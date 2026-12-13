@@ -129,7 +129,7 @@ export default async function LegendPage({ params }: Props) {
 
       <header className="mx-auto grid max-w-7xl gap-10 px-5 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <ParallaxPortrait image={legend.images[0] ?? null} name={legend.name} />
+          <ParallaxPortrait image={legend.images[0] ?? null} name={legend.name} slug={legend.slug} />
         </div>
 
         <div className="flex flex-col justify-center gap-7 lg:py-10">
@@ -400,7 +400,7 @@ export default async function LegendPage({ params }: Props) {
 
           <nav aria-label="Timeline navigation" className="grid grid-cols-2 gap-3 lg:grid-cols-1">
             {prev && (
-              <Link href={`/legends/${prev.slug}`} className="glass group rounded-[24px] p-4 transition hover:border-violet/40">
+              <Link href={`/legends/${prev.slug}`} transitionTypes={["nav-back"]} className="glass group rounded-[24px] p-4 transition hover:border-violet/40">
                 <span className="flex items-center gap-1.5 text-xs text-muted">
                   <ArrowLeft className="size-3.5 transition group-hover:-translate-x-0.5" /> Earlier
                 </span>
@@ -410,6 +410,7 @@ export default async function LegendPage({ params }: Props) {
             {next && (
               <Link
                 href={`/legends/${next.slug}`}
+                transitionTypes={["nav-forward"]}
                 className="glass group col-start-2 rounded-[24px] p-4 text-right transition hover:border-violet/40 lg:col-start-1 lg:text-left"
               >
                 <span className="flex items-center justify-end gap-1.5 text-xs text-muted lg:justify-start">
@@ -432,7 +433,7 @@ export default async function LegendPage({ params }: Props) {
           <Stagger className="grid gap-4 min-[520px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {related.map((l) => (
               <StaggerItem key={l.id}>
-                <LegendCard legend={l} />
+                <LegendCard legend={l} morph />
               </StaggerItem>
             ))}
           </Stagger>

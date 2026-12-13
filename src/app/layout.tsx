@@ -8,6 +8,8 @@ import { FlashToaster } from "@/components/layout/flash-toaster";
 import { Footer } from "@/components/layout/footer";
 import { Providers } from "@/components/layout/providers";
 import { TopBar } from "@/components/layout/top-bar";
+import { PageTransition } from "@/components/motion/page-transition";
+import { SpotlightTracker } from "@/components/motion/spotlight";
 import { getCurrentUser } from "@/lib/auth/session";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
@@ -67,11 +69,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <BackgroundFX />
           <TopBar user={user} />
           <main id="main" className="relative z-[2]">
-            {children}
+            <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
           <BottomNav username={user?.username ?? null} />
           <CommandPalette username={user?.username ?? null} />
+          <SpotlightTracker />
           <Suspense>
             <FlashToaster />
           </Suspense>

@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight, Quote, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CountUp, Marquee, Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { CountUp, Magnetic, Marquee, Reveal, Stagger, StaggerItem } from "@/components/motion/primitives";
 import { LegendCard, PortraitFallback } from "@/components/legends/legend-card";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
@@ -119,7 +119,7 @@ export function FeaturedGrid({ legends }: { legends: LegendCardData[] }) {
       <Stagger className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {legends.map((legend, i) => (
           <StaggerItem key={legend.id}>
-            <LegendCard legend={legend} priority={i < 2} />
+            <LegendCard legend={legend} priority={i < 2} morph />
           </StaggerItem>
         ))}
       </Stagger>
@@ -237,12 +237,16 @@ export function ContributeCta() {
             celebrate them.
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href="/legends/new">Add a legend</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/register">Create an account</Link>
-            </Button>
+            <Magnetic>
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/legends/new">Add a legend</Link>
+              </Button>
+            </Magnetic>
+            <Magnetic>
+              <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
+                <Link href="/register">Create an account</Link>
+              </Button>
+            </Magnetic>
           </div>
         </div>
       </Reveal>

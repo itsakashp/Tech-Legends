@@ -90,7 +90,7 @@ export default async function FieldPage({ params }: Props) {
           <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {page.legends.map((legend, i) => (
               <StaggerItem key={legend.id}>
-                <LegendCard legend={legend} priority={i < 4} />
+                <LegendCard legend={legend} priority={i < 4} morph />
               </StaggerItem>
             ))}
           </Stagger>

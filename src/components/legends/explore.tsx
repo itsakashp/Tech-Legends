@@ -200,7 +200,7 @@ export function ExploreResults({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: (i % 12) * 0.03 }}
               >
-                <LegendRow legend={legend} />
+                <LegendRow legend={legend} morph />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -214,7 +214,7 @@ export function ExploreResults({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.5, delay: (i % 12) * 0.045, ease: [0.22, 1, 0.36, 1] }}
             >
-              <LegendCard legend={legend} priority={i < 4} />
+              <LegendCard legend={legend} priority={i < 4} morph />
             </motion.div>
           ))}
         </div>

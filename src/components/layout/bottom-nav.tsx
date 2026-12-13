@@ -26,7 +26,7 @@ export function BottomNav({ username }: { username: string | null }) {
   return (
     <nav
       aria-label="Primary"
-      className="pb-safe fixed inset-x-0 bottom-0 z-50 px-3 md:hidden"
+      className="vt-bottom-nav pb-safe fixed inset-x-0 bottom-0 z-50 px-3 md:hidden"
     >
       <ul className="glass mx-auto mb-3 grid max-w-md grid-cols-5 items-center rounded-[26px] !bg-glass-strong p-1.5 shadow-[0_20px_50px_-12px_rgb(0_0_0/0.6)]">
         {tabs.map(({ href, label, icon: Icon, active, primary }) => (
