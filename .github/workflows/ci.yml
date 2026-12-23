@@ -23,3 +23,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Check that the production server starts
+        run: |
+          npm start &
+          curl --fail --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/robots.txt

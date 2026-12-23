@@ -6,7 +6,7 @@ Tech Legends runs as a single Node web service on Render, deploying automaticall
 
 | Setting | Value |
 |---|---|
-| Runtime | Node (version comes from `"engines": { "node": "22.x" }`) |
+| Runtime | Node 22 (version comes from `engines` in `package.json`) |
 | Build command | `npm ci && npm run build` |
 | Start command | `npm start` |
 | Health check path | `/api/health` |
@@ -18,9 +18,21 @@ Environment variables:
   - `SESSION_PASSWORD`: generate it with `openssl rand -base64 32`.
   - `NEXT_PUBLIC_SITE_URL`: `https://techlegends.onrender.com`.
   - `ADMIN_USERNAMES`: your username.
+  - `MAX_PAGE_BUILDS` (optional): see [Staying up under load](#staying-up-under-load).
 - **Remove after the cutover:** `SESSION_SECRET`, which v1 used.
 
 If the build runs out of memory on a small instance, use `npm ci && NODE_OPTIONS=--max-old-space-size=460 npm run build` as the build command.
+
+## Staying up under load
+
+`npm start` runs `server/index.mts`, which puts two things in front of Next.js. Both exist because a page costs 40–130 ms of CPU to build, a free instance has a tenth of a CPU, and Next.js finishes building a page even after the visitor has left. Without them, a burst of visits piles up in memory until the app crashes with exit status 134 (`JavaScript heap out of memory`).
+
+- **A limit on pages being built** (`server/gate.mts`): one at a time, with up to 50 requests waiting. A request that can't be served within 15 seconds gets a "busy" page (status 503) that retries by itself. Health checks, `robots.txt` and static files skip the queue. On a tenth of a CPU, one at a time serves twice as many visitors as four at a time. On a larger instance, set `MAX_PAGE_BUILDS` (for example to `4` on a full CPU), because pages also spend time waiting for the database.
+- **A page cache** (`server/page-cache.mts`): signed-out visitors share finished pages for a minute and social preview images for an hour, up to 32 MB in total. Any action that calls `revalidatePath` empties it, so edits, comments and favourites show up at once. Changes made directly in the database (for example by a script) show up within a minute, or an hour for preview images.
+
+Only the pages listed in `PUBLIC_PAGE` are cached, and never for a request that carries a cookie. When you add a public page, add it to that list. When you add a page that shows different things to different signed-out visitors, leave it out.
+
+Responses served from the cache carry the header `x-page-cache: hit`. If the logs often say `Busy: turned away …`, the instance is too small for its traffic.
 
 ## One-time cutover
 

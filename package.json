@@ -6,12 +6,12 @@
   "author": "Akash Purushotham",
   "license": "ISC",
   "engines": {
-    "node": "22.x"
+    "node": ">=22.18 <23"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --disable-warning=ExperimentalWarning server/index.mts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

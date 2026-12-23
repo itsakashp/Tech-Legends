@@ -78,6 +78,7 @@ npm run birthplaces        # dry-run birthplace coordinates (and Wikidata ids) f
 | `NEXT_PUBLIC_SITE_URL` | yes in production | Public URL, used for metadata, sitemap and social images |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | yes in production | Image uploads |
 | `ADMIN_USERNAMES` | no | Comma-separated usernames with admin rights |
+| `MAX_PAGE_BUILDS` | no | How many pages the server builds at once (default 1; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#staying-up-under-load)) |
 | `BREVO_API_KEY`, `MAIL_FROM` | no | Send password reset emails through [Brevo](https://www.brevo.com) from a verified sender address. Without them, production hides password reset |
 | `MAIL_FROM_NAME` | no | Sender name on emails (default "Tech Legends") |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | no | "Sign in with GitHub". Create an OAuth app at github.com/settings/developers with the callback URL `<NEXT_PUBLIC_SITE_URL>/auth/github/callback` |
@@ -86,6 +87,7 @@ npm run birthplaces        # dry-run birthplace coordinates (and Wikidata ids) f
 ## Project layout
 
 ```
+server/           production server: page cache and a limit on how many pages are built at once
 src/app/          routes (pages, API routes, metadata images, sitemap)
 src/components/   UI: layout shell, motion primitives, home, legends, comments, timeline, auth, profile
 src/actions/      server actions (auth, legends, comments, favourites, profile, browse)
