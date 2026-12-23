@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "node --disable-warning=ExperimentalWarning server/index.mts",
+    "start": "MALLOC_ARENA_MAX=2 node --disable-warning=ExperimentalWarning server/index.mts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
